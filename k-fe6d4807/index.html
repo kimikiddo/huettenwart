@@ -289,7 +289,7 @@ const lg=$('legend');
 drawPlan();
 
 /* Mietwäsche */
-const CON={Masura:{pause:[3,10,11],pauseTxt:'April, November, Dezember'},Barga:{pause:[],pauseTxt:'keine'}};
+const CON={Masura:{pause:[],pauseTxt:'keine'},Barga:{pause:[],pauseTxt:'keine'}};
 let nf=add(today,(5-today.getDay()+7)%7);if(days(today,nf)<2||(days(today,nf)===2&&now.getHours()>=11))nf=add(nf,7);
 const L=$('linen');
 for(const b of Object.keys(D.linen||{})){
