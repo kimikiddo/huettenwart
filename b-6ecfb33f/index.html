@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hüttenwart Barga</title>
+<meta name="claude:search" content="Betriebsübersicht für Ferienwohnungen: Belegungsplan der kommenden Wochen auf Tagesebene, Reinigungstermine dieser und nächster Woche und Status der Mietwäsche. Zeigt Buchungen als Balken pro Objekt, An- und Abreisen nach Tag und die Wäsche-Eckdaten pro Vertrag. Ähnlich einem Zimmerplan oder Housekeeping-Board.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hüttenwart">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, calm and exact, like a hut's booking board
+   IDEA the wooden Zimmerplan on the wall of a mountain lodge: rows of houses, days across, bookings as pegs
+   PICTURE the Belegungsplan, six weeks wide, filling the first screen
+   COLOUR snow white ground, slate ink, larch wood for Masura, glacier blue for Barga, signal red for tight changeovers
+   TYPE Manrope 800 + Inter
+   LAYOUT title and key figures on top, plan full width, then cleaning and linen in two columns; one column on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121820);--ink:light-dark(#18222d,#e8edf2);--mut:light-dark(#5d6b78,#9aa8b5);--line:light-dark(#e3e8ec,#2a3440);--panel:light-dark(#f4f6f8,#1a222c);--wood:light-dark(#b8693a,#d68a55);--ice:light-dark(#2f6f97,#5fa3cc);--red:light-dark(#d23a2a,#f06a58);--block:light-dark(#d9dee3,#38434f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line);padding-top:max(clamp(22px,3.5vw,48px),calc(env(safe-area-inset-top,0px) + 12px))}
+.top h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+.sum{margin:.6em 0 0;font-size:17px;max-width:62ch}
+.stand{color:var(--mut);font-size:13px;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 Manrope,sans-serif}
+.kpi span{color:var(--mut);font-size:13px}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Hüttenwart Barga</h1>
+  <p class="sum" id="sum"></p>
+  <div class="stand" id="stand"></div>
+  <div class="kpis">
+    <div class="kpi"><b id="k1" class="num"></b><span>Reinigungen diese Woche</span></div>
+    <div class="kpi"><b id="k2" class="num"></b><span>Reinigungen nächste Woche</span></div>
+    <div class="kpi"><b id="k3" class="num"></b><span>Auslastung nächste 30 Tage</span></div>
+    <div class="kpi"><b id="k4" class="num"></b><span id="k4l">Nächste Anreise</span></div>
+  </div>
+</div></header>
+
+<style>
+.plan h2,.two h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.hint{color:var(--mut);font-size:13px;margin:0 0 14px}
+.pscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.pt{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content}
+.pt th,.pt td{padding:0;border:0}
+.pt thead th{position:sticky;top:0;background:var(--bg);font-weight:500;color:var(--mut);text-align:center;width:30px;min-width:30px;line-height:1.2;padding:6px 0 5px;border-bottom:1px solid var(--line)}
+.pt thead th b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.pt thead th.we{background:var(--panel)}
+.pt thead th.td b{color:#fff;background:var(--red);border-radius:99px;width:22px;margin:0 auto}
+.pt thead th.mo{border-left:1px solid var(--line)}
+.pt .lab{position:sticky;left:0;z-index:2;background:var(--bg);text-align:left;font-weight:600;font-size:13px;white-space:nowrap;padding:0 10px;min-width:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pt .lab i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.pt td.c{height:40px;width:30px;border-bottom:1px solid var(--line);position:relative;cursor:default}
+.pt td.c.we{background:var(--panel)}
+.pt td.c.mo{border-left:1px solid var(--line)}
+.c .h{position:absolute;top:8px;bottom:8px}
+.c .l{left:0;right:50%}.c .r{left:50%;right:0}.c .f{left:0;right:0}
+.c .M{background:var(--wood)}.c .B{background:var(--ice)}
+.c .x{background:repeating-linear-gradient(135deg,var(--block) 0 4px,transparent 4px 7px)}
+.c .r.s{border-radius:6px 0 0 6px;left:calc(50% + 1px)}.c .l.e{border-radius:0 6px 6px 0;right:calc(50% + 1px)}
+.c .mk{position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:var(--red)}
+.c.bk{cursor:pointer}
+.c.on .h{outline:2px solid var(--ink);outline-offset:-1px}
+.tip{min-height:24px;margin-top:10px;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="band plan" id="belegung"><div class="wrap">
+  <h2>Belegung, nächste 6 Wochen</h2>
+  <p class="hint">Ein Kästchen pro Tag. Anreise füllt die rechte Hälfte, Abreise die linke. Ein roter Strich heißt Wechsel am selben Tag. Tippen zeigt die Buchung. Seitlich wischen zeigt weitere Tage.</p>
+  <div class="pscroll"><table class="pt" id="plan"></table></div>
+  <div class="tip" id="tip"></div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);border-top:1px solid var(--line)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.wkhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.wkhead h3{margin:0;font:700 16px Manrope,sans-serif}
+.day{border-top:1px solid var(--line);padding:8px 0}
+.day b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.it{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:2px 0;font-size:15px}
+.chip{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel);white-space:nowrap}
+.chip.w{background:var(--red);color:#fff}
+.it small{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:40px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 8px;font:700 17px Manrope,sans-serif;display:flex;align-items:center;gap:8px}
+.card h3 i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 16px;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right}
+.warn{color:var(--red);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{padding:5px 4px;border-top:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+
+@media(max-width:600px){
+ .band{padding:20px 14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+ .top h1{font-size:28px}.sum{font-size:15px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+ .kpi{padding:10px 12px}.kpi b{font-size:24px}.kpi span{font-size:12px;line-height:1.3;display:block}
+ .plan h2,.two h2{font-size:20px}
+ .pt .lab{min-width:0;max-width:100px;padding:0 8px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+ .pt .lab i{display:none}
+ .pt thead th,.pt td.c{width:34px;min-width:34px}
+ .pt td.c{height:44px}
+ .pscroll{margin:0 -14px;border-radius:0;border-left:0;border-right:0}
+ .tip{font-size:14px;background:var(--panel);border-radius:8px;padding:8px 10px}
+ .tip:empty{display:none}
+ .wkhead{display:block}.wkhead button{width:100%;margin-top:8px;min-height:44px}
+ .kv{grid-template-columns:minmax(0,1fr)}.kv dd{text-align:left;margin-bottom:6px}
+ .it{font-size:14px}
+ .card{padding:14px}
+}
+</style>
+<section class="band two"><div>
+  <h2>Reinigung</h2>
+  <p class="hint">Wechsel heißt: Abreise und neue Anreise am selben Tag.</p>
+  <div class="wkhead"><h3 id="w1h">Diese Woche</h3></div>
+  <div id="w1"></div>
+  <div class="wkhead"><h3 id="w2h">Nächste Woche</h3><button id="copy" type="button">Als WhatsApp-Text kopieren</button></div>
+  <div id="w2"></div>
+</div><div>
+  <h2>Mietwäsche</h2>
+  <p class="hint">Greif, Bestellung alle 14 Tage. Bestellschluss 2 Werktage vor Lieferung.</p>
+  <div id="linen"></div>
+  <p class="note" id="swap"></p>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--line);color:var(--mut);font-size:13px"><div class="wrap">Buchungsdaten aus easybooking, Wäschebestand aus der eigenen Zählung. Wird täglich automatisch aktualisiert.</div></footer>
+
+<script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
+<script>
+{
+const D=window.DASH||{objects:[],bookings:[],blocks:[],linen:{}};
+const $=id=>document.getElementById(id);
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DOW=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const dm=d=>d.getDate()+'.'+(d.getMonth()+1)+'.';
+const days=(a,b)=>Math.round((b-a)/864e5);
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const mon=add(today,-((today.getDay()+6)%7));
+const BET={Masura:{c:'M',col:'var(--wood)',label:'Masura Cabins'},Barga:{c:'B',col:'var(--ice)',label:'Barga'}};
+const betOf=o=>(D.objects.find(x=>x.name===o)||{}).betrieb;
+const bk=D.bookings.map(b=>({...b,f:pd(b.from),t:pd(b.to)}));
+const bl=D.blocks.map(b=>({...b,f:pd(b.from),t:pd(b.to)}));
+const pax=b=>b.pax?b.pax+' Pers.':'';
+
+/* Stand */
+if(D.updated){const u=new Date(D.updated);$('stand').textContent='Stand: '+DOW[u.getDay()]+' '+dm(u)+u.getFullYear()+', '+String(u.getHours()).padStart(2,'0')+':'+String(u.getMinutes()).padStart(2,'0')+' Uhr';}
+
+/* Reinigungen pro Woche */
+function events(start){
+  const out=[];
+  for(let i=0;i<7;i++){
+    const d=add(start,i),k=key(d),items=[];
+    for(const o of D.objects){
+      const dep=bk.find(b=>b.obj===o.name&&b.to===k),arr=bk.find(b=>b.obj===o.name&&b.from===k);
+      if(dep&&arr)items.push({o:o.name,typ:'Wechsel',dep,arr});
+      else if(dep){const nx=bk.filter(b=>b.obj===o.name&&b.f>d).sort((a,b)=>a.f-b.f)[0];items.push({o:o.name,typ:'Abreise',dep,nx});}
+      else if(arr)items.push({o:o.name,typ:'Anreise',arr});
+    }
+    if(items.length)out.push({d,items});
+  }
+  return out;
+}
+const detail=e=>e.typ==='Wechsel'?`${days(e.dep.f,e.dep.t)} Nächte, neue Gäste am selben Tag${e.arr.pax?' ('+e.arr.pax+' Pers.)':''}`:e.typ==='Abreise'?`${days(e.dep.f,e.dep.t)} Nächte, ${e.nx?'nächste Anreise '+dm(e.nx.f)+(e.nx.pax?' ('+e.nx.pax+' Pers.)':''):'keine Anreise geplant'}`:`${days(e.arr.f,e.arr.t)} Nächte${e.arr.pax?', '+e.arr.pax+' Pers.':''}, Objekt bereit machen`;
+function renderWeek(el,ev){
+  el.replaceChildren();
+  if(!ev.length){const p=document.createElement('div');p.className='empty';p.textContent='Keine An- oder Abreisen.';el.append(p);return}
+  for(const g of ev){
+    const day=document.createElement('div');day.className='day';
+    const h=document.createElement('b');h.textContent=DOW[g.d.getDay()]+' '+dm(g.d);day.append(h);
+    for(const e of g.items){
+      const r=document.createElement('div');r.className='it';
+      const n=document.createElement('span');n.textContent=e.o;
+      const c=document.createElement('span');c.className='chip'+(e.typ==='Wechsel'?' w':'');c.textContent=e.typ;
+      const s=document.createElement('small');s.textContent=detail(e);
+      r.append(n,c,s);day.append(r);
+    }
+    el.append(day);
+  }
+}
+const ev1=events(mon),ev2=events(add(mon,7));
+const cnt=ev=>ev.reduce((a,g)=>a+g.items.filter(e=>e.typ!=='Anreise').length,0);
+const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
+$('w1h').textContent=`Diese Woche · KW ${kw(mon)} (${dm(mon)}–${dm(add(mon,6))})`;
+$('w2h').textContent=`Nächste Woche · KW ${kw(add(mon,7))} (${dm(add(mon,7))}–${dm(add(mon,13))})`;
+renderWeek($('w1'),ev1);renderWeek($('w2'),ev2);
+$('k1').textContent=cnt(ev1);$('k2').textContent=cnt(ev2);
+
+/* WhatsApp-Text */
+$('copy').addEventListener('click',async()=>{
+  const s=add(mon,7);let t=`Reinigung KW ${kw(s)} (${dm(s)}–${dm(add(s,6))})\n`;
+  if(!ev2.length)t+='\nKeine An- oder Abreisen.';
+  for(const g of ev2){t+=`\n*${DOW[g.d.getDay()]} ${dm(g.d)}*\n`;for(const e of g.items)t+=`• ${e.o} – ${e.typ} (${detail(e)})\n`;}
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert';}catch(_){$('copy').textContent='Kopieren nicht möglich';}
+  setTimeout(()=>{$('copy').textContent='Als WhatsApp-Text kopieren'},2500);
+});
+
+/* Auslastung 30 Tage */
+const end30=add(today,30);let booked=0,avail=0;
+for(const o of D.objects){for(let i=0;i<30;i++){const d=add(today,i);
+  const isB=bl.some(b=>b.obj===o.name&&b.f<=d&&d<b.t);if(isB)continue;avail++;
+  if(bk.some(b=>b.obj===o.name&&b.f<=d&&d<b.t))booked++;}}
+const occ=avail?Math.round(booked/avail*100):0;$('k3').textContent=occ+' %';
+const nextArr=bk.filter(b=>b.f>=today).sort((a,b)=>a.f-b.f)[0];
+$('k4').textContent=nextArr?DOW[nextArr.f.getDay()]+' '+dm(nextArr.f):'–';
+if(nextArr)$('k4l').textContent='Nächste Anreise · '+nextArr.obj;
+const wechsel=[...ev1,...ev2].reduce((a,g)=>a+g.items.filter(e=>e.typ==='Wechsel').length,0);
+$('sum').textContent=`${booked} von ${avail} verfügbaren Nächten sind in den nächsten 30 Tagen gebucht. Diese und nächste Woche stehen ${cnt(ev1)+cnt(ev2)} Reinigungen an`+(wechsel?`, davon ${wechsel} Wechsel am selben Tag.`:', kein Wechsel am selben Tag.');
+
+/* Belegungsplan */
+const N=42,P=$('plan');
+function drawPlan(){
+  P.replaceChildren();
+  const th=document.createElement('thead'),hr=document.createElement('tr');
+  const c0=document.createElement('th');c0.className='lab';c0.textContent=today.toLocaleDateString('de-AT',{month:'short'})+(add(today,N-1).getMonth()!==today.getMonth()?' – '+add(today,N-1).toLocaleDateString('de-AT',{month:'short'}):'');hr.append(c0);
+  for(let i=0;i<N;i++){const d=add(today,i),h=document.createElement('th');
+    h.className=(d.getDay()%6===0?'we ':'')+(i===0?'td ':'')+(d.getDay()===1&&i?'mo':'');
+    const w=document.createElement('span');w.textContent=DOW[d.getDay()];const n=document.createElement('b');n.textContent=d.getDate();
+    h.append(w,n);if(d.getDate()===1&&i){w.textContent=d.toLocaleDateString('de-AT',{month:'short'}).replace('.','')}hr.append(h)}
+  th.append(hr);P.append(th);
+  const tb=document.createElement('tbody');
+  for(const o of D.objects){
+    const tr=document.createElement('tr');const l=document.createElement('th');l.className='lab';l.scope='row';
+    const sw=document.createElement('i');sw.style.background=BET[o.betrieb].col;l.append(sw,o.name);tr.append(l);
+    const mine=bk.filter(b=>b.obj===o.name),blk=bl.filter(b=>b.obj===o.name),C=BET[o.betrieb].c;
+    for(let i=0;i<N;i++){
+      const d=add(today,i),td=document.createElement('td');td.className='c'+(d.getDay()%6===0?' we':'')+(d.getDay()===1&&i?' mo':'');
+      const stay=mine.find(b=>b.f<d&&d<b.t),arr=mine.find(b=>+b.f===+d),dep=mine.find(b=>+b.t===+d);
+      const bL=blk.find(b=>b.f<d&&d<=b.t),bR=blk.find(b=>b.f<=d&&d<b.t);
+      const half=(cls)=>{const h=document.createElement('div');h.className='h '+cls;td.append(h)};
+      if(stay)half('f '+C);
+      else if(!arr&&!dep&&bL&&bR)half('f x');
+      else{
+        if(dep)half('l e '+C);else if(bL)half('l x');
+        if(arr)half('r s '+C);else if(bR)half('r x');
+        if(arr&&dep){const m=document.createElement('div');m.className='mk';td.append(m)}
+      }
+      const b=stay||arr||dep;
+      if(b){
+        td.classList.add('bk');
+        const parts=[];
+        if(dep&&dep!==b)parts.push(`Abreise ${o.name} (${dm(dep.f)}–${dm(dep.t)})`);
+        const desc=x=>{const n=days(x.f,x.t);return `${o.name}: Anreise ${DOW[x.f.getDay()]} ${dm(x.f)}, Abreise ${DOW[x.t.getDay()]} ${dm(x.t)}, ${n} ${n===1?'Nacht':'Nächte'}${x.pax?', '+x.pax+' Personen':''}`};
+        let txt=desc(b);if(arr&&dep)txt=`Wechsel am ${DOW[d.getDay()]} ${dm(d)}. Abreise: ${dm(dep.f)}–${dm(dep.t)}. Neu: `+desc(arr);
+        td.setAttribute('role','button');td.tabIndex=0;td.setAttribute('aria-label',txt);
+        const show=()=>{P.querySelectorAll('.c.on').forEach(x=>x.classList.remove('on'));td.classList.add('on');$('tip').textContent=txt};
+        td.addEventListener('click',show);td.addEventListener('focus',show);
+      }
+      tr.append(td);
+    }
+    tb.append(tr);
+  }
+  P.append(tb);
+}
+const lg=$('legend');
+for(const b of [...new Set(D.objects.map(o=>o.betrieb))]){const s=document.createElement('span');const i=document.createElement('i');i.style.background=BET[b].col;s.append(i,BET[b].label);lg.append(s)}
+{const s=document.createElement('span');const i=document.createElement('i');i.style.background='repeating-linear-gradient(135deg,var(--block) 0 3px,transparent 3px 6px)';s.append(i,'gesperrt');lg.append(s);
+ const t=document.createElement('span');const j=document.createElement('i');j.style.cssText='width:2px;background:var(--red)';t.append(j,'Wechsel am selben Tag');lg.append(t)}
+drawPlan();
+
+/* Mietwäsche */
+const CON={Masura:{pause:[3,10,11],pauseTxt:'April, November, Dezember'},Barga:{pause:[],pauseTxt:'keine'}};
+let nf=add(today,(5-today.getDay()+7)%7);if(days(today,nf)<2||(days(today,nf)===2&&now.getHours()>=11))nf=add(nf,7);
+const L=$('linen');
+for(const b of Object.keys(D.linen||{})){
+  const info=D.linen[b],c=CON[b];
+  const card=document.createElement('div');card.className='card';
+  const h=document.createElement('h3');const sw=document.createElement('i');sw.style.background=BET[b].col;h.append(sw,BET[b].label);card.append(h);
+  const objs=D.objects.filter(o=>o.betrieb===b).map(o=>o.name);
+  const dep14=bk.filter(x=>objs.includes(x.obj)&&x.t>=today&&x.t<add(today,14));
+  const pk=dep14.every(x=>x.pax);const ps=dep14.reduce((a,x)=>a+(x.pax||0),0);
+  const inPause=c.pause.includes(today.getMonth());
+  const dl=document.createElement('dl');dl.className='kv';
+  const rows=[['Mindestbetrag','50 € pro Woche'+(inPause?' (derzeit Saisonpause)':'')],['Saisonpause',c.pauseTxt],['Wäschewechsel nächste 14 Tage',dep14.length+(dep14.length&&pk?` (${ps} Pers.)`:'')],['Nächster Liefertermin',`Fr ${dm(nf)}, bestellen bis Mi ${dm(add(nf,-2))} 11 Uhr`]];
+  for(const[k,v]of rows){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
+  card.append(dl);
+  if(!info.counted||!info.stock.length){const p=document.createElement('p');p.className='note warn';p.textContent='Bestand noch nicht gezählt.';card.append(p)}
+  else{
+    const p=document.createElement('p');p.className='note';const cd=pd(info.counted);p.textContent='Gezählt am '+dm(cd)+cd.getFullYear();card.append(p);
+    const tb=document.createElement('table');tb.innerHTML='<thead><tr><th>Artikel</th><th class="n">Bestand</th><th class="n">Bedarf 14 T.</th></tr></thead>';
+    const body=document.createElement('tbody');
+    for(const s of info.stock){const tr=document.createElement('tr');for(const[v,cl]of[[s.artikel,''],[s.bestand??'–','n'],[s.bedarf??'–','n']]){const td=document.createElement('td');if(cl)td.className=cl;td.textContent=v;tr.append(td)}if(s.bedarf!=null&&s.bestand!=null&&s.bestand<s.bedarf)tr.classList.add('warn');body.append(tr)}
+    tb.append(body);card.append(tb);
+  }
+  if(dep14.length&&!pk){const p=document.createElement('p');p.className='note';p.textContent='Personenzahl pro Buchung fehlt noch, daher noch keine Stückzahlen.';card.append(p)}
+  L.append(card);
+}
+if(D.scope==='all')$('swap').textContent='Gleiche Artikel in beiden Verträgen: BZ, KK, FR, BT, Geschirrtuch. SPL und LT sind je Betrieb verschieden. Laut AGB darf Wäsche nur im eigenen Betrieb genutzt werden.';
+}
+</script>
+</body>
+</html>
