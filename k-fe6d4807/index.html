@@ -41,6 +41,8 @@ h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.0
 .top h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
 .sum{margin:.6em 0 0;font-size:17px;max-width:62ch}
 .stand{color:var(--mut);font-size:13px;margin-top:6px}
+.facts{margin:12px 0 0;padding-left:1.1em;font-size:15px;line-height:1.6}
+.facts b{font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
 .kpi{background:var(--bg);padding:14px 16px}
 .kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 Manrope,sans-serif}
@@ -49,6 +51,7 @@ h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.0
 <header class="band top"><div class="wrap">
   <h1>Hüttenwart</h1>
   <div class="stand" id="stand"></div>
+  <ul class="facts" id="facts"></ul>
   <div class="kpis">
     <div class="kpi"><b id="k1" class="num"></b><span>Reinigungen<br>diese Woche</span></div>
     <div class="kpi"><b id="k2" class="num"></b><span>Reinigungen<br>nächste Woche</span></div>
@@ -178,7 +181,6 @@ function events(start){
       const dep=bk.find(b=>b.obj===o.name&&b.to===k),arr=bk.find(b=>b.obj===o.name&&b.from===k);
       if(dep&&arr)items.push({o:o.name,typ:'Wechsel',dep,arr});
       else if(dep){const nx=bk.filter(b=>b.obj===o.name&&b.f>d).sort((a,b)=>a.f-b.f)[0];items.push({o:o.name,typ:'Abreise',dep,nx});}
-      else if(arr)items.push({o:o.name,typ:'Anreise',arr});
     }
     if(items.length)out.push({d,items});
   }
@@ -210,10 +212,20 @@ $('w2h').textContent=`Nächste Woche (${dm(add(mon,7))}–${dm(add(mon,13))})`;
 renderWeek($('w1'),ev1);renderWeek($('w2'),ev2);
 $('k1').textContent=cnt(ev1);$('k2').textContent=cnt(ev2);
 
+/* Stichpunkte */
+{const F=$('facts');const li=(k,v)=>{const l=document.createElement('li');const b=document.createElement('b');b.textContent=k+': ';l.append(b,v);F.append(l)};
+ const nd=bk.filter(b=>b.t>=today).sort((a,b)=>a.t-b.t)[0];
+ const na=bk.filter(b=>b.f>=today).sort((a,b)=>a.f-b.f)[0];
+ if(nd)li('Nächste Abreise',`${nd.obj}, ${DOW[nd.t.getDay()]} ${dm(nd.t)}`);
+ if(na)li('Nächste Anreise',`${na.obj}, ${DOW[na.f.getDay()]} ${dm(na.f)}`);
+ const wx=[...ev1,...ev2].flatMap(g=>g.items.filter(e=>e.typ==='Wechsel').map(e=>e.o+' '+dm(g.d)));
+ if(wx.length)li('Wechsel',wx.join(', '));
+}
+
 /* WhatsApp-Text */
 $('copy').addEventListener('click',async()=>{
   const s=add(mon,7);let t=`Reinigung KW ${kw(s)} (${dm(s)}–${dm(add(s,6))})\n`;
-  if(!ev2.length)t+='\nKeine An- oder Abreisen.';
+  if(!ev2.length)t+='\nKeine Abreisen.';
   for(const g of ev2){t+=`\n*${DOW[g.d.getDay()]} ${dm(g.d)}*\n`;for(const e of g.items)t+=`• ${e.o} – ${e.typ} (${detail(e)})\n`;}
   try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert';}catch(_){$('copy').textContent='Kopieren nicht möglich';}
   setTimeout(()=>{$('copy').textContent='Text für WhatsApp kopieren'},2500);
