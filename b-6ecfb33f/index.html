@@ -41,20 +41,18 @@ h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.0
 .top h1{font-size:clamp(30px,4.2vw,46px);font-weight:800}
 .sum{margin:.6em 0 0;font-size:17px;max-width:62ch}
 .stand{color:var(--mut);font-size:13px;margin-top:6px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
 .kpi{background:var(--bg);padding:14px 16px}
 .kpi b{display:block;font:800 clamp(26px,3vw,34px)/1.1 Manrope,sans-serif}
 .kpi span{color:var(--mut);font-size:13px}
 </style>
 <header class="band top"><div class="wrap">
   <h1>Hüttenwart Barga</h1>
-  <p class="sum" id="sum"></p>
   <div class="stand" id="stand"></div>
   <div class="kpis">
-    <div class="kpi"><b id="k1" class="num"></b><span>Reinigungen diese Woche</span></div>
-    <div class="kpi"><b id="k2" class="num"></b><span>Reinigungen nächste Woche</span></div>
-    <div class="kpi"><b id="k3" class="num"></b><span>Auslastung nächste 30 Tage</span></div>
-    <div class="kpi"><b id="k4" class="num"></b><span id="k4l">Nächste Anreise</span></div>
+    <div class="kpi"><b id="k1" class="num"></b><span>Reinigungen<br>diese Woche</span></div>
+    <div class="kpi"><b id="k2" class="num"></b><span>Reinigungen<br>nächste Woche</span></div>
+    <div class="kpi"><b id="k3" class="num"></b><span>Auslastung<br>30 Tage</span></div>
   </div>
 </div></header>
 
@@ -87,8 +85,7 @@ h1,h2{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.0
 .legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 </style>
 <section class="band plan" id="belegung"><div class="wrap">
-  <h2>Belegung, nächste 6 Wochen</h2>
-  <p class="hint">Ein Kästchen pro Tag. Anreise füllt die rechte Hälfte, Abreise die linke. Ein roter Strich heißt Wechsel am selben Tag. Tippen zeigt die Buchung. Seitlich wischen zeigt weitere Tage.</p>
+  <h2>Belegung</h2>
   <div class="pscroll"><table class="pt" id="plan"></table></div>
   <div class="tip" id="tip"></div>
   <div class="legend" id="legend"></div>
@@ -122,7 +119,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){
  .band{padding:20px 14px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
  .top h1{font-size:28px}.sum{font-size:15px}
- .kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+ .kpis{margin-top:14px}
  .kpi{padding:10px 12px}.kpi b{font-size:24px}.kpi span{font-size:12px;line-height:1.3;display:block}
  .plan h2,.two h2{font-size:20px}
  .pt .lab{min-width:0;max-width:100px;padding:0 8px;font-size:12px;overflow:hidden;text-overflow:ellipsis}
@@ -133,26 +130,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
  .tip{font-size:14px;background:var(--panel);border-radius:8px;padding:8px 10px}
  .tip:empty{display:none}
  .wkhead{display:block}.wkhead button{width:100%;margin-top:8px;min-height:44px}
- .kv{grid-template-columns:minmax(0,1fr)}.kv dd{text-align:left;margin-bottom:6px}
+
  .it{font-size:14px}
  .card{padding:14px}
 }
 </style>
 <section class="band two"><div>
   <h2>Reinigung</h2>
-  <p class="hint">Wechsel heißt: Abreise und neue Anreise am selben Tag.</p>
   <div class="wkhead"><h3 id="w1h">Diese Woche</h3></div>
   <div id="w1"></div>
-  <div class="wkhead"><h3 id="w2h">Nächste Woche</h3><button id="copy" type="button">Als WhatsApp-Text kopieren</button></div>
+  <div class="wkhead"><h3 id="w2h">Nächste Woche</h3><button id="copy" type="button">Text für WhatsApp kopieren</button></div>
   <div id="w2"></div>
 </div><div>
-  <h2>Mietwäsche</h2>
-  <p class="hint">Greif, Bestellung alle 14 Tage. Bestellschluss 2 Werktage vor Lieferung.</p>
+  <h2>Wäsche</h2>
   <div id="linen"></div>
-  <p class="note" id="swap"></p>
 </div></section>
 
-<footer class="band" style="border-top:1px solid var(--line);color:var(--mut);font-size:13px"><div class="wrap">Buchungsdaten aus easybooking, Wäschebestand aus der eigenen Zählung. Wird täglich automatisch aktualisiert.</div></footer>
 
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
@@ -174,7 +167,7 @@ const bl=D.blocks.map(b=>({...b,f:pd(b.from),t:pd(b.to)}));
 const pax=b=>b.pax?b.pax+' Pers.':'';
 
 /* Stand */
-if(D.updated){const u=new Date(D.updated);$('stand').textContent='Stand: '+DOW[u.getDay()]+' '+dm(u)+u.getFullYear()+', '+String(u.getHours()).padStart(2,'0')+':'+String(u.getMinutes()).padStart(2,'0')+' Uhr';}
+if(D.updated){const u=new Date(D.updated);$('stand').textContent='Stand '+DOW[u.getDay()]+' '+dm(u)+', '+String(u.getHours()).padStart(2,'0')+':'+String(u.getMinutes()).padStart(2,'0')+' Uhr';}
 
 /* Reinigungen pro Woche */
 function events(start){
@@ -192,9 +185,10 @@ function events(start){
   return out;
 }
 const detail=e=>e.typ==='Wechsel'?`${days(e.dep.f,e.dep.t)} Nächte, neue Gäste am selben Tag${e.arr.pax?' ('+e.arr.pax+' Pers.)':''}`:e.typ==='Abreise'?`${days(e.dep.f,e.dep.t)} Nächte, ${e.nx?'nächste Anreise '+dm(e.nx.f)+(e.nx.pax?' ('+e.nx.pax+' Pers.)':''):'keine Anreise geplant'}`:`${days(e.arr.f,e.arr.t)} Nächte${e.arr.pax?', '+e.arr.pax+' Pers.':''}, Objekt bereit machen`;
+const short=e=>e.typ==='Wechsel'?(e.arr.pax?e.arr.pax+' Pers.':''):e.typ==='Abreise'?(e.nx?'nächste '+dm(e.nx.f):'danach frei'):(e.arr.pax?e.arr.pax+' Pers.':'');
 function renderWeek(el,ev){
   el.replaceChildren();
-  if(!ev.length){const p=document.createElement('div');p.className='empty';p.textContent='Keine An- oder Abreisen.';el.append(p);return}
+  if(!ev.length){const p=document.createElement('div');p.className='empty';p.textContent='Nichts zu tun.';el.append(p);return}
   for(const g of ev){
     const day=document.createElement('div');day.className='day';
     const h=document.createElement('b');h.textContent=DOW[g.d.getDay()]+' '+dm(g.d);day.append(h);
@@ -202,7 +196,7 @@ function renderWeek(el,ev){
       const r=document.createElement('div');r.className='it';
       const n=document.createElement('span');n.textContent=e.o;
       const c=document.createElement('span');c.className='chip'+(e.typ==='Wechsel'?' w':'');c.textContent=e.typ;
-      const s=document.createElement('small');s.textContent=detail(e);
+      const s=document.createElement('small');s.textContent=short(e);
       r.append(n,c,s);day.append(r);
     }
     el.append(day);
@@ -211,8 +205,8 @@ function renderWeek(el,ev){
 const ev1=events(mon),ev2=events(add(mon,7));
 const cnt=ev=>ev.reduce((a,g)=>a+g.items.filter(e=>e.typ!=='Anreise').length,0);
 const kw=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
-$('w1h').textContent=`Diese Woche · KW ${kw(mon)} (${dm(mon)}–${dm(add(mon,6))})`;
-$('w2h').textContent=`Nächste Woche · KW ${kw(add(mon,7))} (${dm(add(mon,7))}–${dm(add(mon,13))})`;
+$('w1h').textContent=`Diese Woche (${dm(mon)}–${dm(add(mon,6))})`;
+$('w2h').textContent=`Nächste Woche (${dm(add(mon,7))}–${dm(add(mon,13))})`;
 renderWeek($('w1'),ev1);renderWeek($('w2'),ev2);
 $('k1').textContent=cnt(ev1);$('k2').textContent=cnt(ev2);
 
@@ -222,7 +216,7 @@ $('copy').addEventListener('click',async()=>{
   if(!ev2.length)t+='\nKeine An- oder Abreisen.';
   for(const g of ev2){t+=`\n*${DOW[g.d.getDay()]} ${dm(g.d)}*\n`;for(const e of g.items)t+=`• ${e.o} – ${e.typ} (${detail(e)})\n`;}
   try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert';}catch(_){$('copy').textContent='Kopieren nicht möglich';}
-  setTimeout(()=>{$('copy').textContent='Als WhatsApp-Text kopieren'},2500);
+  setTimeout(()=>{$('copy').textContent='Text für WhatsApp kopieren'},2500);
 });
 
 /* Auslastung 30 Tage */
@@ -231,11 +225,6 @@ for(const o of D.objects){for(let i=0;i<30;i++){const d=add(today,i);
   const isB=bl.some(b=>b.obj===o.name&&b.f<=d&&d<b.t);if(isB)continue;avail++;
   if(bk.some(b=>b.obj===o.name&&b.f<=d&&d<b.t))booked++;}}
 const occ=avail?Math.round(booked/avail*100):0;$('k3').textContent=occ+' %';
-const nextArr=bk.filter(b=>b.f>=today).sort((a,b)=>a.f-b.f)[0];
-$('k4').textContent=nextArr?DOW[nextArr.f.getDay()]+' '+dm(nextArr.f):'–';
-if(nextArr)$('k4l').textContent='Nächste Anreise · '+nextArr.obj;
-const wechsel=[...ev1,...ev2].reduce((a,g)=>a+g.items.filter(e=>e.typ==='Wechsel').length,0);
-$('sum').textContent=`${booked} von ${avail} verfügbaren Nächten sind in den nächsten 30 Tagen gebucht. Diese und nächste Woche stehen ${cnt(ev1)+cnt(ev2)} Reinigungen an`+(wechsel?`, davon ${wechsel} Wechsel am selben Tag.`:', kein Wechsel am selben Tag.');
 
 /* Belegungsplan */
 const N=42,P=$('plan');
@@ -283,9 +272,8 @@ function drawPlan(){
   P.append(tb);
 }
 const lg=$('legend');
-for(const b of [...new Set(D.objects.map(o=>o.betrieb))]){const s=document.createElement('span');const i=document.createElement('i');i.style.background=BET[b].col;s.append(i,BET[b].label);lg.append(s)}
 {const s=document.createElement('span');const i=document.createElement('i');i.style.background='repeating-linear-gradient(135deg,var(--block) 0 3px,transparent 3px 6px)';s.append(i,'gesperrt');lg.append(s);
- const t=document.createElement('span');const j=document.createElement('i');j.style.cssText='width:2px;background:var(--red)';t.append(j,'Wechsel am selben Tag');lg.append(t)}
+ const t=document.createElement('span');const j=document.createElement('i');j.style.cssText='width:2px;background:var(--red)';t.append(j,'Wechsel');lg.append(t)}
 drawPlan();
 
 /* Mietwäsche */
@@ -301,21 +289,19 @@ for(const b of Object.keys(D.linen||{})){
   const pk=dep14.every(x=>x.pax);const ps=dep14.reduce((a,x)=>a+(x.pax||0),0);
   const inPause=c.pause.includes(today.getMonth());
   const dl=document.createElement('dl');dl.className='kv';
-  const rows=[['Mindestbetrag','50 € pro Woche'+(inPause?' (derzeit Saisonpause)':'')],['Saisonpause',c.pauseTxt],['Wäschewechsel nächste 14 Tage',dep14.length+(dep14.length&&pk?` (${ps} Pers.)`:'')],['Nächster Liefertermin',`Fr ${dm(nf)}, bestellen bis Mi ${dm(add(nf,-2))} 11 Uhr`]];
+  const rows=[['Wäschewechsel 14 Tage',String(dep14.length)],['Bestellen bis',`Mi ${dm(add(nf,-2))}, 11 Uhr`]];if(!inPause)rows.push(['Mindestbetrag','50 € / Woche']);
   for(const[k,v]of rows){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}
   card.append(dl);
-  if(!info.counted||!info.stock.length){const p=document.createElement('p');p.className='note warn';p.textContent='Bestand noch nicht gezählt.';card.append(p)}
+  if(!info.counted||!info.stock.length){const p=document.createElement('p');p.className='note warn';p.textContent='Noch nicht gezählt';card.append(p)}
   else{
-    const p=document.createElement('p');p.className='note';const cd=pd(info.counted);p.textContent='Gezählt am '+dm(cd)+cd.getFullYear();card.append(p);
-    const tb=document.createElement('table');tb.innerHTML='<thead><tr><th>Artikel</th><th class="n">Bestand</th><th class="n">Bedarf 14 T.</th></tr></thead>';
+    const p=document.createElement('p');p.className='note';const cd=pd(info.counted);p.textContent='Gezählt '+dm(cd);card.append(p);
+    const tb=document.createElement('table');const hasB=info.stock.some(x=>x.bedarf!=null);tb.innerHTML='<thead><tr><th>Artikel</th><th class="n">Bestand</th>'+(hasB?'<th class="n">Bedarf</th>':'')+'</tr></thead>';
     const body=document.createElement('tbody');
-    for(const s of info.stock){const tr=document.createElement('tr');for(const[v,cl]of[[s.artikel,''],[s.bestand??'–','n'],[s.bedarf??'–','n']]){const td=document.createElement('td');if(cl)td.className=cl;td.textContent=v;tr.append(td)}if(s.bedarf!=null&&s.bestand!=null&&s.bestand<s.bedarf)tr.classList.add('warn');body.append(tr)}
+    for(const s of info.stock){const tr=document.createElement('tr');for(const[v,cl]of[[s.artikel,''],[s.bestand??'–','n'],...(hasB?[[s.bedarf??'–','n']]:[])]){const td=document.createElement('td');if(cl)td.className=cl;td.textContent=v;tr.append(td)}if(s.bedarf!=null&&s.bestand!=null&&s.bestand<s.bedarf)tr.classList.add('warn');body.append(tr)}
     tb.append(body);card.append(tb);
   }
-  if(dep14.length&&!pk){const p=document.createElement('p');p.className='note';p.textContent='Personenzahl pro Buchung fehlt noch, daher noch keine Stückzahlen.';card.append(p)}
-  L.append(card);
+    L.append(card);
 }
-if(D.scope==='all')$('swap').textContent='Gleiche Artikel in beiden Verträgen: BZ, KK, FR, BT, Geschirrtuch. SPL und LT sind je Betrieb verschieden. Laut AGB darf Wäsche nur im eigenen Betrieb genutzt werden.';
 }
 </script>
 </body>
