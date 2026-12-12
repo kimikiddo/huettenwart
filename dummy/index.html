@@ -158,13 +158,16 @@ const S={
   {id:'u2',name:'Oli',role:'owner',hm:true,email:'oli@beispiel.at',phone:'+43 660 0000005',objs:['barg','sche','panu'],modules:['plan','tasks','deps']},
   {id:'u3',name:'Eigentümer 2',role:'owner',email:'eigentuemer2@beispiel.at',phone:'',objs:['barg','sche','panu'],modules:['plan','deps']},
   {id:'u4',name:'Zarema',role:'clean',email:'zarema@beispiel.at',phone:'+43 660 0000001',objs:'*'},
-  {id:'u5',name:'Malika',role:'clean',email:'malika@beispiel.at',phone:'+43 660 0000002',objs:'*'},
+  {id:'u5',name:'Malika',role:'clean',email:'malika@beispiel.at',phone:'+43 660 0000002',objs:['sche','panu']},
   {id:'u6',name:'Gabi',role:'clean',email:'gabi@beispiel.at',phone:'+43 660 0000003',objs:'*'},
-  {id:'u7',name:'Philipp',role:'hm',email:'philipp@beispiel.at',phone:'+43 660 0000004',objs:['mond','zwoe','valb']},
+  {id:'u7',name:'Philipp',role:'owner',hm:true,email:'philipp@beispiel.at',phone:'+43 660 0000004',objs:['mond','zwoe','valb'],modules:['plan','tasks','deps']},
   {id:'u9',name:'Sabrina',role:'buy',email:'sabrina@beispiel.at',phone:'+43 660 0000006',objs:'*'}
  ],
  templates:['Staubsaugerbeutel leeren','Aschesauger leeren','Müll leeren','Holz kontrollieren','Sauna prüfen','Thermostate prüfen'],
- prices:{mond:60,zwoe:60,valb:60,barg:110,sche:55,panu:60},
+ rates:{u4:{mond:135,zwoe:135,valb:135,sche:130,panu:140,barg:225},u5:{sche:90.2,panu:105.6},u6:{mond:100,zwoe:100,valb:100,sche:100,panu:100,barg:100}},
+ extras:{dog:{u4:20},sauna:{u5:20},travel:{u5:45}},
+ dogObjs:['zwoe'],
+ flags:{},
  assign:{},done:{},
  tasks:[
   {id:'t1',obj:'barg',text:'Duschkopf tropft im oberen Bad',by:'Zarema',at:add(today,-2),to:'u2',status:'offen',photo:true},
@@ -219,11 +222,11 @@ const cleanings=bk.filter(b=>b.t>=today&&b.t<add(today,28)).sort((a,b)=>a.t-b.t|
   const nx=bk.filter(x=>x.obj===b.obj&&x.f>=b.t).sort((a,c)=>a.f-c.f)[0];
   return {id:b.obj+b.to,b,o:b.o,date:b.t,nights:days(b.f,b.t),next:nx,same:nx&&+nx.f===+b.t};
 });
-cleanings.forEach((c,i)=>{if(i<3)S.assign[c.id]=['u4','u5','u6'][i%3]});
+cleanings.forEach((c,i)=>{if(i>=4)return;const el=S.users.filter(u=>u.role==='clean'&&(u.objs==='*'||u.objs.includes(c.o.id)));const pick=el.find(u=>u.id===['u5','u4','u6'][i%3])||el[0];if(pick)S.assign[c.id]=pick.id});
 
 /* ---------- Rollen & Navigation ---------- */
-const ROLES={admin:'Admin (Kim)',owner:'Eigentümer Oli (auch Hausmeister)',clean:'Reinigung (Zarema)',hm:'Hausmeister Philipp',buy:'Einkauf (Sabrina)'};
-const ME={admin:'u1',owner:'u2',clean:'u4',hm:'u7',buy:'u9'};
+const VIEWS={admin:['admin','u1','Admin (Kim)'],oli:['owner','u2','Eigentümer + Hausmeister Oli (Barga)'],phil:['owner','u7','Eigentümer + Hausmeister Philipp (Masura)'],zar:['clean','u4','Reinigung Zarema'],mal:['clean','u5','Reinigung Malika'],gab:['clean','u6','Reinigung Gabi'],buy:['buy','u9','Einkauf Sabrina']};
+const ME={admin:'u1',owner:'u2',clean:'u4',hm:'u2',buy:'u9'};const ROLES=Object.fromEntries(Object.entries(VIEWS).map(([k,v])=>[k,v[2]]));
 const RN={admin:'Admin',owner:'Eigentümer',clean:'Reinigung',hm:'Hausmeister',buy:'Einkauf'};
 const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',clean:'<path d="M4 20h16M7 20V9l5-5 5 5v11M10 20v-5h4v5"/>',task:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',linen:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>'};
 const TABS={/*tabs*/
@@ -235,7 +238,7 @@ const TABS={/*tabs*/
 };
 let role='admin',tab='home',sub='',range=7;
 const rs=$('role');rs.innerHTML=Object.entries(ROLES).map(([k,v])=>`<option value="${k}">Ansicht: ${esc(v)}</option>`).join('');
-rs.onchange=()=>{role=rs.value;tab=TABS[role][0][0];sub='';render()};
+rs.onchange=()=>{const v=VIEWS[rs.value];role=v[0];ME[role]=v[1];if(role==='owner')ME.hm=v[1];tab=TABS[role][0][0];sub='';render()};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 function sheet(html){const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.remove()});document.body.append(s);return s}
 const user=id=>S.users.find(u=>u.id===id)||{};const uname=id=>user(id).name||'–';
@@ -247,7 +250,7 @@ const isHm=u=>u.role==='hm'||!!u.hm;
 const hmFor=objId=>S.users.filter(u=>isHm(u)&&(u.objs==='*'||u.objs.includes(objId)));
 const isDeliv=(b,d)=>S.deliv[b].some(x=>+x===+d);
 const nextDeliv=b=>S.deliv[b].find(x=>x>=today);
-function waText(list){return list.map(c=>`*${dd(c.date)}* – ${c.o.name}: Abreise (${c.nights} Nächte)`+(c.same?', neue Gäste am selben Tag':c.next?`, nächste Anreise ${dm(c.next.f)}`:'')+`\n${c.o.box}`).join('\n\n')}
+function waText(list){return list.map(c=>{const f=S.flags[c.id]||{};return `*${dd(c.date)}* – ${c.o.name}: Abreise (${c.nights} Nächte)`+(c.same?', neue Gäste am selben Tag':c.next?`, nächste Anreise ${dm(c.next.f)}`:'')+(f.dog?'\n🐕 mit Hund':'')+(f.sauna?'\nBitte Sauna mitreinigen':'')}).join('\n\n')}
 
 /* ---------- Belegungsplan, 3 Monate ---------- */
 function planTable(objs,N=91){
@@ -270,14 +273,20 @@ function planTable(objs,N=91){
 }
 
 /* ---------- Reinigung als Tagesliste ---------- */
+function flagChips(c){const f=S.flags[c.id]||{};const a=S.assign[c.id];let h='';
+  if(S.dogObjs.includes(c.o.id))h+=`<button type="button" class="chip sm ${f.dog?'on':''}" data-flag="${esc(c.id)}|dog">${f.dog?'✓ ':''}mit Hund</button>`;
+  if(a&&S.extras.sauna[a])h+=`<button type="button" class="chip sm ${f.sauna?'on':''}" data-flag="${esc(c.id)}|sauna">${f.sauna?'✓ ':''}Sauna machen</button>`;
+  return h?`<div class="row" style="gap:6px;margin-top:6px">${h}</div>`:''}
+function priceOf(c){const u=S.assign[c.id];if(!u)return 0;const r=(S.rates[u]||{})[c.o.id]||0;const f=S.flags[c.id]||{};let p=r;if(f.dog&&S.extras.dog[u])p+=S.extras.dog[u];if(f.sauna&&S.extras.sauna[u])p+=S.extras.sauna[u];
+  if(S.extras.travel[u]){const same=cleanings.filter(x=>S.assign[x.id]===u&&+x.date===+c.date).length||1;p+=S.extras.travel[u]/same}return p}
 function cleanTable(list){
   const cl=S.users.filter(u=>u.role==='clean');const byDay={};
   for(const c of list)(byDay[key(c.date)]=byDay[key(c.date)]||[]).push(c);
   return Object.values(byDay).map(arr=>{const d=arr[0].date;
     return `<div class="day"><div class="dayh"><b>${dd(d)}</b><button class="wa ico" data-waday="${key(d)}" aria-label="Ganzen Tag per WhatsApp schicken" title="Ganzen Tag schicken">${WA}<span style="font-size:13px">Tag</span></button></div><table class="ct"><tbody>${arr.map(c=>{const a=S.assign[c.id]||'';const done=S.done[c.id];
-      return `<tr><td class="o">${objPill(c.o)} <b>${esc(c.o.name)}</b><div class="mut">${c.same?'<span class="pill red">Wechsel</span>':c.next?'nächste '+dm(c.next.f):'danach frei'}</div></td>
-      <td><select data-assign="${esc(c.id)}" aria-label="Reinigungskraft ${esc(c.o.name)}" style="${a?'':'border-color:var(--red)'}"><option value="">zuteilen …</option>${cl.map(u=>`<option value="${u.id}" ${a===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></td>
-      <td style="width:1%;white-space:nowrap">${done?'<span class="pill ok">fertig</span>':`<button class="wa ico" data-wa="${esc(c.id)}" ${a?'':'disabled'} aria-label="Per WhatsApp schicken">${WA}</button>`}</td></tr>`}).join('')}</tbody></table></div>`}).join('')||'<p class="empty">Keine Abreisen in diesem Zeitraum.</p>';
+      return `<tr><td class="o">${objPill(c.o)} <b>${esc(c.o.name)}</b><div class="mut">${c.same?'<span class="pill red">Wechsel</span>':c.next?'nächste '+dm(c.next.f):'danach frei'}</div>${flagChips(c)}</td>
+      <td><select data-assign="${esc(c.id)}" aria-label="Reinigungskraft ${esc(c.o.name)}" style="${a?'':'border-color:var(--red)'}"><option value="">zuteilen …</option>${cl.filter(u=>u.objs==='*'||u.objs.includes(c.o.id)).map(u=>`<option value="${u.id}" ${a===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select></td>
+      <td style="width:1%;white-space:nowrap;text-align:right">${a?`<div class="mut" style="font-size:12px">${eur(priceOf(c))}</div>`:''}${done?'<span class="pill ok">fertig</span>':`<button class="wa ico" data-wa="${esc(c.id)}" ${a?'':'disabled'} aria-label="Per WhatsApp schicken">${WA}</button>`}</td></tr>`}).join('')}</tbody></table></div>`}).join('')||'<p class="empty">Keine Abreisen in diesem Zeitraum.</p>';
 }
 
 /* ---------- Bildschirme ---------- */
@@ -341,9 +350,13 @@ V.admin_more=()=>{const seg=[['users','Nutzer'],['objs','Objekte'],['tpl','Vorla
     for(const r of ['admin','clean','hm','buy','owner']){const us=S.users.filter(u=>u.role===r);if(!us.length)continue;h+=`<h3>${RN[r]}</h3><div class="list">${us.map(u=>`<div class="li"><div class="grow"><b>${esc(u.name)}</b>${u.hm&&u.role!=='hm'?' <span class="pill">+ Hausmeister</span>':''}${u.modules?` <span class="mut">· Startseite: ${esc(u.modules.map(m=>MODS[m]).join(', '))}</span>`:''}<div class="mut">${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</div></div><span class="mut">${u.objs==='*'?'alle Objekte':[...new Set(u.objs.map(i=>BET[OID[i].b]))].join(', ')}</span></div>`).join('')}</div>`}}
   if(s==='objs')h+=['M','B'].map(b=>`<div class="grp"><h3><span class="dot" style="background:${col(b)}"></span>${BET[b]}</h3>${S.objects.filter(o=>o.b===b).map(o=>`<div class="li"><b class="grow">${esc(o.name)}</b><span class="mut">${esc(hmFor(o.id).map(u=>u.name).join(', '))}</span><button class="sm" data-info="${o.id}">Bearbeiten</button></div>`).join('')}</div>`).join('');
   if(s==='tpl')h+=`<p class="mut">Auswahl bei Meldungen und Wartungen, damit niemand tippen muss</p><div class="list">${S.templates.map((t,i)=>`<div class="li"><span class="grow">${esc(t)}</span><button class="sm" data-deltpl="${i}">Entfernen</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><input id="newtpl" placeholder="Neue Vorlage" style="flex:1"><button class="pri sm" data-addtpl>Hinzufügen</button></div>`;
-  if(s==='prices')h+=`<p class="mut">Preis pro Endreinigung, Grundlage für die Abrechnung</p><div class="list">${S.objects.map(o=>`<div class="li"><span class="grow">${objPill(o)} ${esc(o.name)}</span><input type="number" inputmode="decimal" value="${S.prices[o.id]}" data-price="${o.id}" style="width:100px;text-align:right" aria-label="Preis ${esc(o.name)}"> €</div>`).join('')}</div><p class="note">Beispielpreise</p>`;
-  if(s==='bill'){const rows=S.users.filter(u=>u.role==='clean').map(u=>{const mine=cleanings.filter(c=>S.assign[c.id]===u.id&&c.date.getMonth()===today.getMonth());return [u.name,mine.length,mine.reduce((a,c)=>a+S.prices[c.o.id],0)]});
-    h+=`<p class="mut">${esc(today.toLocaleDateString('de-AT',{month:'long',year:'numeric'}))} · aus zugeteilten Reinigungen</p><table><thead><tr><th>Reinigungskraft</th><th class="n">Anzahl</th><th class="n">Betrag</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${eur(r[2])}</td></tr>`).join('')}</tbody></table><button class="sm" style="margin-top:12px" data-fake="Abrechnung als PDF">Als PDF teilen</button>`}
+  if(s==='prices'){const cl=S.users.filter(u=>u.role==='clean');h+=`<p class="mut">Preis pro Endreinigung je Reinigungskraft</p>`+cl.map(u=>`<div class="grp"><h3>${esc(u.name)}</h3><div class="list">${S.objects.filter(o=>u.objs==='*'||u.objs.includes(o.id)).map(o=>`<div class="li"><span class="grow">${objPill(o)} ${esc(o.name)}</span><input type="number" inputmode="decimal" step="0.1" value="${(S.rates[u.id]||{})[o.id]??''}" data-rate="${u.id}|${o.id}" style="width:100px;text-align:right" aria-label="Preis ${esc(u.name)} ${esc(o.name)}"> €</div>`).join('')}
+    ${S.extras.dog[u.id]!=null?`<div class="li"><span class="grow">Zuschlag mit Hund</span><input type="number" value="${S.extras.dog[u.id]}" data-extra="dog|${u.id}" style="width:100px;text-align:right" aria-label="Zuschlag Hund"> €</div>`:''}
+    ${S.extras.sauna[u.id]!=null?`<div class="li"><span class="grow">Sauna auf Zuruf</span><input type="number" value="${S.extras.sauna[u.id]}" data-extra="sauna|${u.id}" style="width:100px;text-align:right" aria-label="Sauna"> €</div>`:''}
+    ${S.extras.travel[u.id]!=null?`<div class="li"><span class="grow">Anfahrt pro Tag<div class="mut">wird geteilt, wenn mehrere Objekte am selben Tag</div></span><input type="number" value="${S.extras.travel[u.id]}" data-extra="travel|${u.id}" style="width:100px;text-align:right" aria-label="Anfahrt"> €</div>`:''}</div>
+    <div class="row" style="gap:6px;margin-top:8px"><button class="sm" data-fake="Zuschlag anlegen">+ Zuschlag</button></div></div>`).join('')+'<p class="note">„Mit Hund" gibt es nur bei Zwölfer. Welche Objekte einen Hund erlauben, stellst du bei den Objekten ein.</p>'}
+  if(s==='bill'){const rows=S.users.filter(u=>u.role==='clean').map(u=>{const mine=cleanings.filter(c=>S.assign[c.id]===u.id&&c.date.getMonth()===today.getMonth());return [u.name,mine.length,mine.reduce((a,c)=>a+priceOf(c),0)]});
+    h+=`<p class="mut">${esc(today.toLocaleDateString('de-AT',{month:'long',year:'numeric'}))} · aus zugeteilten Reinigungen inkl. Zuschläge und Anfahrt</p><table><thead><tr><th>Reinigungskraft</th><th class="n">Anzahl</th><th class="n">Betrag</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${eur(r[2])}</td></tr>`).join('')}</tbody></table><button class="sm" style="margin-top:12px" data-fake="Abrechnung als PDF">Als PDF teilen</button>`}
   if(s==='mats')h+=`<p class="mut">Einkaufsartikel, die man als knapp oder leer melden kann</p><div class="list">${S.mats.map(m=>`<div class="li"><span class="grow">${esc(m)}</span></div>`).join('')}</div><div class="row" style="margin-top:10px"><input placeholder="Neuer Artikel" style="flex:1"><button class="pri sm" data-fake="Artikel angelegt">Hinzufügen</button></div>`;
   return h};
 const MODS={plan:'Belegung',tasks:'Aufgaben',deps:'Nächste Abreisen',month:'Monatsübersicht'};
@@ -354,7 +367,7 @@ V.owner_home=()=>{const u=user(ME.owner);const mods=u.modules||['plan'];const mi
     if(m==='deps')h+=`<h3>Nächste Abreisen</h3><div class="list">${cleanings.filter(c=>mine.includes(c.o)).slice(0,5).map(c=>`<div class="li"><span class="grow">${dd(c.date)} · ${esc(c.o.name)}</span><span class="mut">${c.nights} Nächte</span></div>`).join('')||'<p class="empty">Keine.</p>'}</div>`;
   }
   return h};
-V.owner_task=()=>`<div class="row"><h2 class="grow">Aufgaben</h2><button class="pri sm" data-dmg="barg">+ Meldung</button></div>${hmList(false)}`;
+V.owner_task=()=>`<div class="row"><h2 class="grow">Aufgaben</h2><button class="pri sm" data-dmg="${myObjs()[0].id}">+ Meldung</button></div>${hmList(false)}`;
 let ownerMonth=0;
 V.owner_cal=()=>{const base=new Date(today.getFullYear(),today.getMonth()+ownerMonth,1);const y=base.getFullYear(),mo=base.getMonth(),dim=new Date(y,mo+1,0).getDate();
   const opts=Array.from({length:12},(_,i)=>{const d=new Date(today.getFullYear(),today.getMonth()+i,1);return `<option value="${i}" ${i===ownerMonth?'selected':''}>${esc(d.toLocaleDateString('de-AT',{month:'long',year:'numeric'}))}</option>`}).join('');
@@ -364,7 +377,7 @@ V.owner_cal=()=>{const base=new Date(today.getFullYear(),today.getMonth()+ownerM
 const infoList=()=>`<h2>Infos</h2>${myObjs().map(o=>`<div class="card"><div class="row">${objPill(o)}<b class="grow">${esc(o.name)}</b><button class="sm" data-info="${o.id}">Öffnen</button></div></div>`).join('')}`;
 V.owner_info=V.clean_info=V.hm_info=V.buy_info=infoList;
 V.clean_clean=()=>{const mine=cleanings.filter(c=>S.assign[c.id]===ME.clean);
-  return `<h2>Meine Reinigungen</h2>${mine.map(c=>`<div class="card"><div class="row"><div class="grow"><b>${dd(c.date)}</b> · ${objPill(c.o)} ${esc(c.o.name)}<div class="mut">${c.nights} Nächte · ${c.same?'<span class="pill red">Wechsel</span> neue Gäste am selben Tag':c.next?'nächste Anreise '+dm(c.next.f):'danach frei'}</div></div>${S.done[c.id]?'<span class="pill ok">fertig</span>':''}</div><p class="note">${esc(c.o.box)}</p><div class="row" style="margin-top:8px">${S.done[c.id]?'':`<button class="pri grow" data-done="${esc(c.id)}">Fertig melden</button>`}<button class="sm" data-dmg="${c.o.id}">Schaden/Wartung melden</button></div></div>`).join('')||'<p class="empty">Gerade nichts zugeteilt.</p>'}`};
+  return `<h2>Meine Reinigungen</h2>${mine.map(c=>`<div class="card"><div class="row"><div class="grow"><b>${dd(c.date)}</b> · ${objPill(c.o)} ${esc(c.o.name)}<div class="mut">${c.nights} Nächte · ${c.same?'<span class="pill red">Wechsel</span> neue Gäste am selben Tag':c.next?'nächste Anreise '+dm(c.next.f):'danach frei'}</div>${(S.flags[c.id]||{}).dog?'<span class="pill">mit Hund</span> ':''}${(S.flags[c.id]||{}).sauna?'<span class="pill wood">Sauna machen</span>':''}</div>${S.done[c.id]?'<span class="pill ok">fertig</span>':''}</div><p class="note">${esc(c.o.box)}</p><div class="row" style="margin-top:8px">${S.done[c.id]?'':`<button class="pri grow" data-done="${esc(c.id)}">Fertig melden</button>`}<button class="sm" data-dmg="${c.o.id}">Schaden/Wartung melden</button></div></div>`).join('')||'<p class="empty">Gerade nichts zugeteilt.</p>'}`};
 V.clean_box=()=>`<h2>Einkauf melden</h2>${buyForm()}<button class="pri" style="width:100%;margin-top:14px" data-buysubmit>Melden</button>`;
 function buyForm(){return `<label for="bobj">Objekt</label><select id="bobj">${S.objects.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select>
 <label>Wie dringend?</label><div class="sel3" id="blvl"><button data-lvl="knapp" class="on">wird knapp</button><button data-lvl="leer">leer</button></div>
@@ -387,6 +400,7 @@ document.addEventListener('click',e=>{
   if(d.tab){tab=d.tab;sub='';render();scrollTo(0,0);return}
   if(d.sub){sub=d.sub;rerender();return}
   if(d.range){range=+d.range;rerender();return}
+  if(d.flag){const[id,k]=d.flag.split('|');const f=S.flags[id]=S.flags[id]||{};f[k]=!f[k];rerender();return}
   if(d.wa){showWa([cleanings.find(x=>x.id===d.wa)]);return}
   if(d.waday){showWa(cleanings.filter(c=>key(c.date)===d.waday));return}
   if(d.done){S.done[d.done]=true;toast('Kim bekommt die Meldung: fertig');rerender();return}
@@ -409,7 +423,7 @@ document.addEventListener('click',e=>{
   if(d.buysend){const b=d.buysend;const by=buyersOf(b);if(!by.length){toast('Erst Einkäufer zuordnen');return}const l=S.matReports.filter(r=>!r.done&&OID[r.obj].b===b);if(!l.length){toast('Nichts offen');return}openWa(by[0],`Einkauf ${BET[b]}:\n`+l.map(r=>`• ${r.n} (${r.lvl}) – ${OID[r.obj].name}`).join('\n'));return}
   if(d.lvl){el.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));return}
   if(d.buysubmit!==undefined){const obj=$('bobj').value,lvl=document.querySelector('#blvl .on').dataset.lvl;const sel=[...document.querySelectorAll('[data-bm]:checked')].map(x=>S.mats[+x.dataset.bm]);if(!sel.length){toast('Erst Artikel auswählen');return}
-    sel.forEach((n,i)=>S.matReports.unshift({id:'r'+Date.now()+i,n,obj,lvl,by:role==='admin'?'Kim':'Zarema',at:today,done:false}));toast(`${sel.length} Artikel an den Einkauf gemeldet`);rerender();return}
+    sel.forEach((n,i)=>S.matReports.unshift({id:'r'+Date.now()+i,n,obj,lvl,by:uname(ME[role]),at:today,done:false}));toast(`${sel.length} Artikel an den Einkauf gemeldet`);rerender();return}
   if(d.hmst){const[k,id]=d.hmst.split('|');const x=k==='t'?S.tasks.find(t=>t.id===id):S.maint.find(m=>m.id===id);const cur=x.status||'offen';const nx=ST[(ST.indexOf(cur)+1)%3];
     if(k==='m'&&nx==='erledigt'){x.next=x.every<1?add(x.next,7):new Date(x.next.getFullYear(),x.next.getMonth()+x.every,x.next.getDate());x.status='offen';toast('Wartung erledigt, nächster Termin '+dm(x.next))}else{x.status=nx;toast('Status: '+nx)}rerender();return}
   if(d.hmwa){const[k,id]=d.hmwa.split('|');const x=k==='t'?S.tasks.find(t=>t.id===id):S.maint.find(m=>m.id===id);const to=k==='t'?x.to:(x.to??(hmFor(x.obj)[0]||{}).id);if(!to){toast('Erst Hausmeister wählen');return}openWa(user(to),`${k==='m'?'Wartung':'Aufgabe'} ${OID[x.obj].name}: ${x.text}`+(x.photo?' (Foto in der App)':''));return}
@@ -424,7 +438,8 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
   if(d.taskto!==undefined){S.tasks.find(t=>t.id===d.taskto).to=e.target.value;toast('Zugewiesen an '+uname(e.target.value))}
   if(d.month!==undefined){ownerMonth=+e.target.value;rerender()}
   if(e.target.id==='nur'){const m=document.getElementById('numods');if(m)m.style.display=e.target.value==='owner'?'':'none'}
-  if(d.price!==undefined){S.prices[d.price]=Number(e.target.value)||0}
+  if(d.rate!==undefined){const[u,o]=d.rate.split('|');(S.rates[u]=S.rates[u]||{})[o]=Number(e.target.value)||0}
+  if(d.extra!==undefined){const[k,u]=d.extra.split('|');S.extras[k][u]=Number(e.target.value)||0}
 });
 document.addEventListener('input',e=>{if(e.target.dataset.slider!==undefined){const p=e.target.previousElementSibling;p.scrollLeft=(p.scrollWidth-p.clientWidth)*e.target.value/100}});
 document.addEventListener('scroll',e=>{const p=e.target;if(p.dataset&&p.dataset.plan!==undefined){const s=p.nextElementSibling;if(s)s.value=Math.round(p.scrollLeft/Math.max(1,p.scrollWidth-p.clientWidth)*100)}},true);
@@ -447,7 +462,7 @@ function newTask(objId,rec){
   s.querySelector('#nts').onclick=()=>{const text=s.querySelector('#ntt').value.trim();if(!text){toast('Bitte eintragen, was zu tun ist');return}const obj=s.querySelector('#nto').value;const h=s.querySelector('#nth');
     const isRec=role==='admin'&&s.querySelector('#ntr .on').dataset.lvl==='rec';
     if(isRec){S.maint.push({id:'m'+Date.now(),obj,text,every:Number(s.querySelector('#ntev').value),next:pd(s.querySelector('#ntd').value),to:h.value});if(!S.templates.includes(text))S.templates.push(text);toast('Wartung angelegt, sie erscheint 2 Wochen vor dem Termin')}
-    else{S.tasks.unshift({id:'t'+Date.now(),obj,text,by:role==='admin'?'Kim':'Zarema',at:today,to:h?h.value:'',status:'offen',photo:!!s.querySelector('#ntf').files[0]});toast(role==='admin'?'Aufgabe angelegt':'Meldung an Kim geschickt')}
+    else{S.tasks.unshift({id:'t'+Date.now(),obj,text,by:uname(ME[role]),at:today,to:h?h.value:'',status:'offen',photo:!!s.querySelector('#ntf').files[0]});toast(role==='admin'?'Aufgabe angelegt':'Meldung an Kim geschickt')}
     s.remove();rerender()}}
 function showOrder(k){const L=S.linen[k];const objs=S.objects.filter(o=>o.b===k);const nd=nextDeliv(k);const until=add(nd,14);
   const deps=bk.filter(b=>objs.includes(b.o)&&b.t>=today&&b.t<until);const pax=deps.length*4;
