@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hüttenwart Klick-Dummy</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hüttenwart">
+<link rel="apple-touch-icon" href="../k-fe6d4807/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm
+   IDEA the Hüttenwart's clipboard: one list per role, big tap targets
+   PICTURE today's work list at the top of every role
+   COLOUR white, slate ink, larch wood for Masura, glacier blue for Barga, red for urgent
+   TYPE Manrope + Inter
+   LAYOUT top bar with role switch, content column max 760px, bottom tab bar on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11171e);--ink:light-dark(#18222d,#e8edf2);--mut:light-dark(#5d6b78,#9aa8b5);--line:light-dark(#e3e8ec,#2a3440);--panel:light-dark(#f4f6f8,#1a222c);--wood:light-dark(#b8693a,#d68a55);--ice:light-dark(#2f6f97,#5fa3cc);--red:light-dark(#d23a2a,#f06a58);--ok:light-dark(#2e7d4f,#5cc28a);--block:light-dark(#d9dee3,#38434f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.015em;line-height:1.15;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:max(10px,env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.bar h1{font-size:20px;font-weight:800;flex:1}
+.demo{font-size:12px;color:var(--mut);background:var(--panel);border-radius:99px;padding:2px 9px;white-space:nowrap}
+select,input,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+select.role{flex:1 1 100%;padding:6px 8px;font-size:14px;font-weight:600}
+@media(min-width:700px){select.role{flex:0 1 auto;width:auto}}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+main{max-width:760px;margin:0 auto;padding:16px 16px 100px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:120px;background:none;border:0;border-radius:0;font:600 12px Inter,sans-serif;color:var(--mut);padding:9px 2px 8px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.tabs button svg{width:22px;height:22px}
+.tabs button.on{color:var(--ink)}
+.tabs button.on svg{stroke:var(--wood)}
+h2{font-size:22px;font-weight:800;margin:6px 0 12px}
+h3{font-size:16px;font-weight:700;margin:20px 0 8px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grow{flex:1}
+.mut{color:var(--mut);font-size:14px}
+.big{font:800 26px Manrope,sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel);white-space:nowrap}
+.pill.red{background:var(--red);color:#fff}.pill.ok{background:var(--ok);color:#fff}.pill.wood{background:var(--wood);color:#fff}.pill.ice{background:var(--ice);color:#fff}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+button,.btn{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.wa{background:#1f9d55;color:#fff;border-color:#1f9d55}
+button.sm{min-height:36px;font-size:14px;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+.list{border-top:1px solid var(--line)}
+.li{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chk{width:22px;height:22px;accent-color:var(--ink);flex:none}
+.photo{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--panel);flex:none}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;max-width:90vw}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{min-height:36px;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pt{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content}
+.pt th,.pt td{padding:0;border:0}
+.pt thead th{background:var(--bg);color:var(--mut);font-weight:500;text-align:center;width:32px;padding:4px 0;border-bottom:1px solid var(--line)}
+.pt thead th b{display:block;font-size:13px;color:var(--ink)}
+.pt .lab{position:sticky;left:0;z-index:2;background:var(--bg);text-align:left;font-weight:600;font-size:12px;white-space:nowrap;padding:0 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.pt td.c{height:38px;width:32px;border-bottom:1px solid var(--line);position:relative}
+.pt .we{background:var(--panel)}
+.c .h{position:absolute;top:8px;bottom:8px}
+.c .l{left:0;right:calc(50% + 1px);border-radius:0 6px 6px 0}.c .r{left:calc(50% + 1px);right:0;border-radius:6px 0 0 6px}.c .f{left:0;right:0}
+.c .M{background:var(--wood)}.c .B{background:var(--ice)}
+.c .x{background:repeating-linear-gradient(135deg,var(--block) 0 4px,transparent 4px 7px);border-radius:0}
+.c .mk{position:absolute;left:50%;top:3px;bottom:3px;width:2px;margin-left:-1px;background:var(--red)}
+.empty{color:var(--mut);padding:14px 0;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="bar"><h1>Hüttenwart</h1><span class="demo">Klick-Dummy</span>
+<select class="role" id="role" aria-label="Ansicht als"></select></div>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<script>
+{
+const BK={"bookings": [{"obj": "Mondspitze", "from": "2026-12-27", "to": "2027-01-03", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-04", "to": "2027-01-08", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-08", "to": "2027-01-11", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-11", "to": "2027-01-14", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-14", "to": "2027-01-16", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-16", "to": "2027-01-21", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-22", "to": "2027-01-25", "pax": null}, {"obj": "Mondspitze", "from": "2027-01-29", "to": "2027-02-01", "pax": null}, {"obj": "Mondspitze", "from": "2027-02-01", "to": "2027-02-06", "pax": null}, {"obj": "Mondspitze", "from": "2027-02-20", "to": "2027-02-27", "pax": null}, {"obj": "Mondspitze", "from": "2027-05-01", "to": "2027-05-08", "pax": null}, {"obj": "Mondspitze", "from": "2027-05-13", "to": "2027-05-17", "pax": null}, {"obj": "Mondspitze", "from": "2027-06-13", "to": "2027-06-17", "pax": null}, {"obj": "Mondspitze", "from": "2027-07-29", "to": "2027-08-09", "pax": null}, {"obj": "Zwölfer", "from": "2026-12-11", "to": "2026-12-13", "pax": null}, {"obj": "Zwölfer", "from": "2026-12-27", "to": "2027-01-03", "pax": null}, {"obj": "Zwölfer", "from": "2027-01-03", "to": "2027-01-06", "pax": null}, {"obj": "Valbona", "from": "2026-12-11", "to": "2026-12-14", "pax": null}, {"obj": "Valbona", "from": "2026-12-22", "to": "2026-12-27", "pax": null}, {"obj": "Valbona", "from": "2026-12-27", "to": "2027-01-03", "pax": null}, {"obj": "Valbona", "from": "2027-01-03", "to": "2027-01-09", "pax": null}, {"obj": "Valbona", "from": "2027-01-09", "to": "2027-01-17", "pax": null}, {"obj": "Valbona", "from": "2027-02-10", "to": "2027-02-13", "pax": null}, {"obj": "Valbona", "from": "2027-03-04", "to": "2027-03-07", "pax": null}, {"obj": "Valbona", "from": "2027-03-29", "to": "2027-04-03", "pax": null}, {"obj": "Barga 153", "from": "2026-12-11", "to": "2026-12-13", "pax": null}, {"obj": "Barga 153", "from": "2026-12-19", "to": "2026-12-26", "pax": null}, {"obj": "Barga 153", "from": "2026-12-26", "to": "2027-01-02", "pax": null}, {"obj": "Barga 153", "from": "2027-01-02", "to": "2027-01-06", "pax": null}, {"obj": "Barga 153", "from": "2027-01-06", "to": "2027-01-09", "pax": null}, {"obj": "Barga 153", "from": "2027-01-09", "to": "2027-01-14", "pax": null}, {"obj": "Barga 153", "from": "2027-01-21", "to": "2027-01-24", "pax": null}, {"obj": "Barga 153", "from": "2027-01-30", "to": "2027-02-04", "pax": null}, {"obj": "Barga 153", "from": "2027-02-06", "to": "2027-02-13", "pax": null}, {"obj": "Barga 153", "from": "2027-02-20", "to": "2027-02-27", "pax": null}, {"obj": "Barga 153", "from": "2027-07-25", "to": "2027-08-04", "pax": null}, {"obj": "Schesa", "from": "2026-12-12", "to": "2026-12-19", "pax": null}, {"obj": "Schesa", "from": "2027-01-14", "to": "2027-01-17", "pax": null}, {"obj": "Schesa", "from": "2027-01-20", "to": "2027-01-30", "pax": null}, {"obj": "Schesa", "from": "2027-02-04", "to": "2027-02-08", "pax": null}, {"obj": "Schesa", "from": "2027-03-18", "to": "2027-03-21", "pax": null}, {"obj": "Schesa", "from": "2027-07-13", "to": "2027-07-22", "pax": null}, {"obj": "Panüeler", "from": "2026-12-11", "to": "2026-12-13", "pax": null}, {"obj": "Panüeler", "from": "2026-12-28", "to": "2027-01-04", "pax": null}, {"obj": "Panüeler", "from": "2027-01-08", "to": "2027-01-16", "pax": null}, {"obj": "Panüeler", "from": "2027-01-19", "to": "2027-01-24", "pax": null}, {"obj": "Panüeler", "from": "2027-01-29", "to": "2027-02-06", "pax": null}, {"obj": "Panüeler", "from": "2027-05-27", "to": "2027-05-30", "pax": null}], "blocks": [{"obj": "Zwölfer", "from": "2026-12-13", "to": "2026-12-27"}, {"obj": "Zwölfer", "from": "2027-01-06", "to": "2027-01-10"}, {"obj": "Zwölfer", "from": "2027-03-17", "to": "2027-04-05"}, {"obj": "Barga 153", "from": "2027-06-11", "to": "2027-06-13"}, {"obj": "Barga 153", "from": "2027-12-01", "to": "2028-04-01"}, {"obj": "Schesa", "from": "2027-12-01", "to": "2036-09-28"}, {"obj": "Panüeler", "from": "2027-12-01", "to": "2036-09-28"}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DOW=['So','Mo','Di','Mi','Do','Fr','Sa'];const dm=d=>d.getDate()+'.'+(d.getMonth()+1)+'.';const dd=d=>DOW[d.getDay()]+' '+dm(d);
+const days=(a,b)=>Math.round((b-a)/864e5);
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const eur=n=>n.toLocaleString('de-AT',{style:'currency',currency:'EUR'});
+
+/* ---------- Beispieldaten ---------- */
+const S={
+ objects:[
+  {id:'mond',name:'Mondspitze',b:'M',betrieb:'Masura Cabins',box:'Schlüsselkasten links neben der Tür, Code 1234',clean:'Sauna auswischen, Holzkorb auffüllen, Bettwäsche 2 Doppelbetten.',wifi:'Masura-Gast / Beispiel123',inv:['2 Doppelbetten','Sauna','Kaminofen','Geschirrspüler','Kaffeemaschine (Kapsel)']},
+  {id:'zwoe',name:'Zwölfer',b:'M',betrieb:'Masura Cabins',box:'Schlüsselkasten links neben der Tür, Code 2345',clean:'Wie Mondspitze. Terrasse kehren.',wifi:'Masura-Gast / Beispiel123',inv:['2 Doppelbetten','Kaminofen','Geschirrspüler']},
+  {id:'valb',name:'Valbona',b:'M',betrieb:'Masura Cabins',box:'Schlüsselkasten links neben der Tür, Code 3456',clean:'Wie Mondspitze.',wifi:'Masura-Gast / Beispiel123',inv:['2 Doppelbetten','Kaminofen','Geschirrspüler']},
+  {id:'barg',name:'Barga 153',b:'B',betrieb:'Barga',box:'Schlüsselsafe am Carport, Code 4567',clean:'Beide Doppelbetten bei 3+ Personen beziehen. Sauna im Keller.',wifi:'Barga153 / Beispiel456',inv:['2 Doppelbetten','Schlafcouch','Sauna','Geschirrspüler','Waschmaschine']},
+  {id:'sche',name:'Schesa',b:'B',betrieb:'Barga',box:'Keybox im Eingang, Code 5678',clean:'Bei 3–4 Personen Schlafcouch beziehen.',wifi:'Barga-Apart / Beispiel789',inv:['1 Doppelbett','Schlafcouch','Sauna']},
+  {id:'panu',name:'Panüeler',b:'B',betrieb:'Barga',box:'Keybox im Eingang, Code 6789',clean:'Stockbett je nach Personenzahl beziehen.',wifi:'Barga-Apart / Beispiel789',inv:['1 Doppelbett','Stockbett']}
+ ],
+ users:[
+  {id:'u1',name:'Kim',role:'admin',email:'kim@beispiel.at',phone:'',objs:'*'},
+  {id:'u2',name:'Eigentümer 1',role:'owner',email:'eigentuemer1@beispiel.at',phone:'',objs:['barg','sche','panu']},
+  {id:'u3',name:'Eigentümer 2',role:'owner',email:'eigentuemer2@beispiel.at',phone:'',objs:['barg','sche','panu']},
+  {id:'u4',name:'Zarema',role:'clean',email:'zarema@beispiel.at',phone:'+43 660 0000001',objs:'*'},
+  {id:'u5',name:'Malika',role:'clean',email:'malika@beispiel.at',phone:'+43 660 0000002',objs:'*'},
+  {id:'u6',name:'Gabi',role:'clean',email:'gabi@beispiel.at',phone:'+43 660 0000003',objs:'*'},
+  {id:'u7',name:'Hausmeister 1',role:'hm',email:'hm1@beispiel.at',phone:'+43 660 0000004',objs:['mond','zwoe','valb']},
+  {id:'u8',name:'Hausmeister 2',role:'hm',email:'hm2@beispiel.at',phone:'+43 660 0000005',objs:['barg','sche','panu']}
+ ],
+ prices:{mond:60,zwoe:60,valb:60,barg:110,sche:55,panu:60},
+ assign:{},done:{},
+ tasks:[
+  {id:'t1',obj:'barg',text:'Duschkopf tropft im oberen Bad',by:'Zarema',at:add(today,-2),to:'u8',status:'offen',photo:true},
+  {id:'t2',obj:'mond',text:'Terrassenlampe defekt',by:'Kim',at:add(today,-5),to:'u7',status:'in Arbeit',photo:false}
+ ],
+ maint:[
+  {id:'m1',obj:'barg',text:'Sauna prüfen und Ofensteine kontrollieren',every:3,next:add(today,9)},
+  {id:'m2',obj:'mond',text:'Kamin kehren lassen',every:12,next:add(today,40)},
+  {id:'m3',obj:'*',text:'Rauchmelder testen (alle Objekte)',every:6,next:add(today,-1)}
+ ],
+ mats:[{n:'Toilettenpapier',low:false},{n:'Spülmaschinentabs',low:true},{n:'Kaffeekapseln',low:false},{n:'Brennholz',low:true},{n:'Müllsäcke',low:false}],
+ matReports:[{n:'Spülmaschinentabs',obj:'Valbona',by:'Malika',at:add(today,-1)},{n:'Brennholz',obj:'Mondspitze',by:'Zarema',at:today}],
+ linen:{M:{counted:'11.12.',items:[['BZ 140x200',33,1.845],['KK 60x80',40,.738],['SPL 100x200',35,1.465],['FR 50x100',39,.581],['BT 70x140',47,.995],['BV 50x90',29,.682],['Geschirrtuch',40,.47]]},
+        B:{counted:null,items:[['BZ 140x200',null,1.845],['KK 60x80',null,.738],['SPL 160x200',null,1.785],['SPL 200x200',null,2.58],['FR 50x100',null,.581],['BT 70x140',null,.995],['LT 100x200',null,1.589],['BV 50x80',null,.682],['Geschirrtuch',null,.47]]}}
+};
+const OBJ=Object.fromEntries(S.objects.map(o=>[o.name,o]));const OID=Object.fromEntries(S.objects.map(o=>[o.id,o]));
+const bk=BK.bookings.map(b=>({...b,f:pd(b.from),t:pd(b.to),o:OBJ[b.obj]})).filter(b=>b.o);
+const bl=BK.blocks.map(b=>({...b,f:pd(b.from),t:pd(b.to)}));
+/* Reinigungen = Abreisen ab heute, 21 Tage */
+const cleanings=bk.filter(b=>b.t>=today&&b.t<add(today,21)).sort((a,b)=>a.t-b.t).map(b=>{
+  const nx=bk.filter(x=>x.obj===b.obj&&x.f>=b.t).sort((a,c)=>a.f-c.f)[0];
+  return {id:b.obj+b.to,b,o:b.o,date:b.t,nights:days(b.f,b.t),next:nx,same:nx&&+nx.f===+b.t};
+});
+/* Beispiel-Zuteilungen */
+cleanings.forEach((c,i)=>{if(i<4)S.assign[c.id]=['u4','u5','u6'][i%3]});
+if(cleanings[0])S.done[cleanings[0].id]=false;
+
+/* ---------- Rollen & Navigation ---------- */
+const ROLES={admin:'Admin (Kim)',owner:'Eigentümer 1',clean:'Reinigung (Zarema)',hm:'Hausmeister 2'};
+const ME={admin:'u1',owner:'u2',clean:'u4',hm:'u8'};
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',clean:'<path d="M4 20h16M7 20V9l5-5 5 5v11M10 20v-5h4v5"/>',task:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',linen:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>'};
+const TABS={
+ admin:[['home','Übersicht'],['clean','Reinigung'],['task','Aufgaben'],['linen','Wäsche'],['more','Mehr']],
+ owner:[['home','Belegung'],['cal','Monat'],['info','Infos']],
+ clean:[['clean','Meine'],['box','Material'],['info','Infos']],
+ hm:[['task','Aufgaben'],['cal','Wartung'],['info','Infos']]
+};
+let role='admin',tab='home',sub='';
+const rs=$('role');rs.innerHTML=Object.entries(ROLES).map(([k,v])=>`<option value="${k}">Ansicht: ${esc(v)}</option>`).join('');
+rs.onchange=()=>{role=rs.value;tab=TABS[role][0][0];sub='';render()};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function sheet(html){const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;s.addEventListener('click',e=>{if(e.target===s||e.target.dataset.close!==undefined)s.remove()});document.body.append(s);return s}
+const uname=id=>(S.users.find(u=>u.id===id)||{}).name||'–';
+const myObjs=()=>{const u=S.users.find(x=>x.id===ME[role]);return u.objs==='*'?S.objects:S.objects.filter(o=>u.objs.includes(o.id))};
+const objPill=o=>`<span class="dot" style="background:var(${o.b==='M'?'--wood':'--ice'})"></span>`;
+
+function waText(list){let t='';for(const c of list){t+=`*${dd(c.date)}* – ${c.o.name}: Abreise (${c.nights} Nächte)`+(c.same?', neue Gäste am selben Tag':c.next?`, nächste Anreise ${dm(c.next.f)}`:'')+`\n${c.o.box}\n\n`}return t.trim()}
+
+/* ---------- Bildschirme ---------- */
+function planTable(objs,N=28){
+  let h='<div class="scroll"><table class="pt"><thead><tr><th class="lab"></th>';
+  for(let i=0;i<N;i++){const d=add(today,i);h+=`<th class="${d.getDay()%6===0?'we':''}">${DOW[d.getDay()]}<b>${d.getDate()}</b></th>`}
+  h+='</tr></thead><tbody>';
+  for(const o of objs){h+=`<tr><th class="lab">${esc(o.name)}</th>`;const mine=bk.filter(b=>b.obj===o.name),blk=bl.filter(b=>b.obj===o.name);
+    for(let i=0;i<N;i++){const d=add(today,i);let c='';
+      const st=mine.find(b=>b.f<d&&d<b.t),ar=mine.find(b=>+b.f===+d),de=mine.find(b=>+b.t===+d),bL=blk.find(b=>b.f<d&&d<=b.t),bR=blk.find(b=>b.f<=d&&d<b.t);
+      if(st)c=`<div class="h f ${o.b}"></div>`;else if(!ar&&!de&&bL&&bR)c='<div class="h f x"></div>';
+      else{if(de)c+=`<div class="h l ${o.b}"></div>`;else if(bL)c+='<div class="h l x"></div>';if(ar)c+=`<div class="h r ${o.b}"></div>`;else if(bR)c+='<div class="h r x"></div>';if(ar&&de)c+='<div class="mk"></div>'}
+      h+=`<td class="c ${d.getDay()%6===0?'we':''}">${c}</td>`}
+    h+='</tr>'}
+  return h+'</tbody></table></div>';
+}
+function cleanCard(c,admin){
+  const a=S.assign[c.id]||'';const done=S.done[c.id]===true;
+  const opts=S.users.filter(u=>u.role==='clean').map(u=>`<option value="${u.id}" ${a===u.id?'selected':''}>${esc(u.name)}</option>`).join('');
+  return `<div class="card"><div class="row">${admin?`<input type="checkbox" class="chk" data-sel="${esc(c.id)}" aria-label="Für WhatsApp auswählen">`:''}<div class="grow"><b>${dd(c.date)}</b> · ${objPill(c.o)} ${esc(c.o.name)}<div class="mut">${c.nights} Nächte · ${c.same?'<span class="pill red">Wechsel</span> neue Gäste am selben Tag':c.next?'nächste Anreise '+dm(c.next.f):'danach frei'}</div></div>${done?'<span class="pill ok">Fertig</span>':''}</div>
+  ${admin?`<div class="row" style="margin-top:10px"><select data-assign="${esc(c.id)}" aria-label="Reinigungskraft" style="flex:1"><option value="">Nicht zugeteilt</option>${opts}</select><button class="wa sm" data-wa="${esc(c.id)}" ${a?'':'disabled'}>WhatsApp</button></div>`:
+  `<div class="row" style="margin-top:10px">${done?'':`<button class="pri grow" data-done="${esc(c.id)}">Fertig melden</button>`}<button class="sm" data-dmg="${esc(c.o.id)}">Schaden melden</button></div><p class="note">${esc(c.o.box)}</p>`}</div>`;
+}
+const V={};
+V.admin_home=()=>{
+  const wk=cleanings.filter(c=>c.date<add(today,7));const un=cleanings.filter(c=>!S.assign[c.id]).length;const open=S.tasks.filter(t=>t.status!=='erledigt').length;
+  return `<div class="kpis"><div class="kpi"><div class="big">${wk.length}</div><span>Reinigungen 7 Tage</span></div><div class="kpi"><div class="big" style="color:${un?'var(--red)':'inherit'}">${un}</div><span>nicht zugeteilt</span></div><div class="kpi"><div class="big">${open}</div><span>offene Aufgaben</span></div></div>
+  <h2>Belegung</h2>${planTable(S.objects)}
+  <h3>Heute wichtig</h3><div class="list">${[...S.matReports.map(m=>`<div class="li"><span class="pill">Material</span><span class="grow">${esc(m.n)} knapp · ${esc(m.obj)}</span><span class="mut">${esc(m.by)}</span></div>`),...S.maint.filter(m=>m.next<=add(today,10)).map(m=>`<div class="li"><span class="pill ${m.next<today?'red':''}">Wartung</span><span class="grow">${esc(m.text)}</span><span class="mut">${dm(m.next)}</span></div>`)].join('')}</div>`;
+};
+V.admin_clean=()=>`<h2>Reinigung</h2><div class="row" style="margin-bottom:12px"><span class="mut grow">Abreisen der nächsten 3 Wochen</span><button class="wa sm" id="waSel">Auswahl per WhatsApp</button></div>${cleanings.map(c=>cleanCard(c,true)).join('')||'<p class="empty">Keine Abreisen.</p>'}`;
+V.admin_task=()=>{
+  const hms=S.users.filter(u=>u.role==='hm');
+  return `<div class="row"><h2 class="grow">Aufgaben</h2><button class="pri sm" data-new="task">+ Neue Meldung</button></div>
+  ${S.tasks.map(t=>`<div class="card"><div class="row">${t.photo?'<div class="photo" role="img" aria-label="Foto"></div>':''}<div class="grow"><b>${esc(t.text)}</b><div class="mut">${esc(OID[t.obj].name)} · ${esc(t.by)} · ${dm(t.at)}</div></div><span class="pill ${t.status==='erledigt'?'ok':t.status==='offen'?'red':''}">${esc(t.status)}</span></div>
+  <div class="row" style="margin-top:10px"><select data-taskto="${t.id}" aria-label="Hausmeister" style="flex:1"><option value="">Nicht zugewiesen</option>${hms.map(u=>`<option value="${u.id}" ${t.to===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select><button class="wa sm" data-tasksend="${t.id}">WhatsApp</button></div></div>`).join('')}
+  <h3>Wartungskalender</h3>${maintList(true)}`;
+};
+function maintList(admin){return `<div class="list">${S.maint.map(m=>`<div class="li"><div class="grow"><b>${esc(m.text)}</b><div class="mut">${m.obj==='*'?'Alle Objekte':esc(OID[m.obj].name)} · alle ${m.every} Monate</div></div><span class="pill ${m.next<today?'red':''}">fällig ${dm(m.next)}</span>${admin?'':`<button class="sm" data-mdone="${m.id}">Erledigt</button>`}</div>`).join('')}</div>${admin?'<p class="note">Wird eine Wartung fällig, landet sie automatisch beim Hausmeister des Objekts.</p><button class="sm" data-new="maint">+ Wartung anlegen</button>':''}`}
+V.admin_linen=()=>['M','B'].map(k=>{const L=S.linen[k];const name=k==='M'?'Masura Cabins':'Barga';
+  return `<div class="card"><div class="row"><span class="dot" style="background:var(${k==='M'?'--wood':'--ice'})"></span><h3 class="grow" style="margin:0">${name}</h3><button class="pri sm" data-order="${k}">Bestellvorschlag</button></div>
+  <p class="mut">${L.counted?'Gezählt '+L.counted:'Noch nicht gezählt'} · Mindestbetrag 50 € / Woche · bestellen bis Mi, 11 Uhr</p>
+  <table><thead><tr><th>Artikel</th><th class="n">Bestand</th></tr></thead><tbody>${L.items.map(i=>`<tr><td>${esc(i[0])}</td><td class="n">${i[1]??'–'}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="sm" data-count="${k}">Zählung eintragen</button><button class="sm" data-deliv="${k}">Lieferung eintragen</button></div></div>`}).join('');
+V.admin_more=()=>{const seg=[['users','Nutzer'],['objs','Objekte'],['prices','Preise'],['bill','Abrechnung'],['mats','Material']];const s=sub||'users';
+  let h=`<h2>Mehr</h2><div class="seg">${seg.map(([k,v])=>`<button data-sub="${k}" class="${s===k?'on':''}">${v}</button>`).join('')}</div>`;
+  const RN={admin:'Admin',owner:'Eigentümer',clean:'Reinigung',hm:'Hausmeister'};
+  if(s==='users')h+=`<div class="row"><span class="mut grow">Wer sich anmelden darf und was er sieht</span><button class="pri sm" data-new="user">+ Nutzer</button></div><div class="list" style="margin-top:8px">${S.users.map(u=>`<div class="li"><div class="grow"><b>${esc(u.name)}</b><div class="mut">${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</div></div><span class="pill">${RN[u.role]}</span><span class="mut">${u.objs==='*'?'alle Objekte':u.objs.length+' Objekte'}</span></div>`).join('')}</div>`;
+  if(s==='objs')h+=S.objects.map(o=>`<div class="card"><div class="row">${objPill(o)}<b class="grow">${esc(o.name)}</b><span class="mut">${esc(o.betrieb)}</span><button class="sm" data-info="${o.id}">Bearbeiten</button></div></div>`).join('');
+  if(s==='prices')h+=`<p class="mut">Preis pro Endreinigung, Grundlage für die Abrechnung</p><div class="list">${S.objects.map(o=>`<div class="li"><span class="grow">${esc(o.name)}</span><input type="number" inputmode="decimal" value="${S.prices[o.id]}" data-price="${o.id}" style="width:110px;text-align:right" aria-label="Preis ${esc(o.name)}"> €</div>`).join('')}</div><p class="note">Beispielpreise</p>`;
+  if(s==='bill'){const m=today.toLocaleDateString('de-AT',{month:'long',year:'numeric'});const rows=S.users.filter(u=>u.role==='clean').map(u=>{const mine=cleanings.filter(c=>S.assign[c.id]===u.id&&c.date.getMonth()===today.getMonth());const sum=mine.reduce((a,c)=>a+S.prices[c.o.id],0);return [u.name,mine.length,sum]});
+    h+=`<p class="mut">${esc(m)} · aus zugeteilten Reinigungen</p><table><thead><tr><th>Reinigungskraft</th><th class="n">Anzahl</th><th class="n">Betrag</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${eur(r[2])}</td></tr>`).join('')}</tbody></table><button class="sm" style="margin-top:12px" data-fake="Abrechnung als PDF">Als PDF teilen</button>`}
+  if(s==='mats')h+=`<div class="row"><span class="mut grow">Artikel, die die Reinigung als knapp melden kann</span><button class="pri sm" data-new="mat">+ Artikel</button></div><div class="list" style="margin-top:8px">${S.mats.map(m=>`<div class="li"><span class="grow">${esc(m.n)}</span>${m.low?'<span class="pill red">knapp</span>':''}</div>`).join('')}</div><h3>Einkaufsliste</h3><div class="list">${S.matReports.map(r=>`<div class="li"><input type="checkbox" class="chk" aria-label="erledigt"><span class="grow">${esc(r.n)} · ${esc(r.obj)}</span><span class="mut">${esc(r.by)}, ${dm(r.at)}</span></div>`).join('')}</div>`;
+  return h};
+V.owner_home=()=>`<h2>Belegung</h2>${planTable(myObjs())}<h3>Nächste Abreisen</h3><div class="list">${cleanings.filter(c=>myObjs().includes(c.o)).slice(0,6).map(c=>`<div class="li"><span class="grow">${dd(c.date)} · ${esc(c.o.name)}</span><span class="mut">${c.nights} Nächte</span></div>`).join('')}</div>`;
+V.owner_cal=()=>{const y=today.getFullYear(),mo=today.getMonth(),dim=new Date(y,mo+1,0).getDate();
+  const rows=myObjs().map(o=>{let n=0,arr=0;for(let i=1;i<=dim;i++){const d=new Date(y,mo,i);if(bk.some(b=>b.obj===o.name&&b.f<=d&&d<b.t))n++}arr=bk.filter(b=>b.obj===o.name&&b.f.getMonth()===mo&&b.f.getFullYear()===y).length;return [o.name,n,Math.round(n/dim*100),arr]});
+  return `<h2>${esc(today.toLocaleDateString('de-AT',{month:'long',year:'numeric'}))}</h2><table><thead><tr><th>Objekt</th><th class="n">Nächte</th><th class="n">Auslastung</th><th class="n">Anreisen</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]} %</td><td class="n">${r[3]}</td></tr>`).join('')}</tbody></table><p class="note">Umsatz kommt später dazu.</p>`};
+const infoList=()=>`<h2>Infos</h2>${myObjs().map(o=>`<div class="card"><div class="row">${objPill(o)}<b class="grow">${esc(o.name)}</b><button class="sm" data-info="${o.id}">Öffnen</button></div></div>`).join('')}`;
+V.owner_info=infoList;V.clean_info=infoList;V.hm_info=infoList;
+V.clean_clean=()=>{const mine=cleanings.filter(c=>S.assign[c.id]===ME.clean);return `<h2>Meine Reinigungen</h2>${mine.map(c=>cleanCard(c,false)).join('')||'<p class="empty">Gerade nichts zugeteilt.</p>'}`};
+V.clean_box=()=>`<h2>Material melden</h2><p class="mut">Antippen, was knapp ist</p><label for="mobj">Objekt</label><select id="mobj">${S.objects.map(o=>`<option>${esc(o.name)}</option>`).join('')}</select><div class="list" style="margin-top:12px">${S.mats.map((m,i)=>`<label class="li" style="margin:0;color:var(--ink);font-size:16px"><input type="checkbox" class="chk" data-mat="${i}"> ${esc(m.n)}</label>`).join('')}</div><button class="pri" style="width:100%;margin-top:14px" data-fake="Meldung an Kim geschickt">Melden</button>`;
+V.hm_task=()=>{const mine=S.tasks.filter(t=>t.to===ME.hm);return `<h2>Meine Aufgaben</h2>${mine.map(t=>`<div class="card"><div class="row">${t.photo?'<div class="photo" role="img" aria-label="Foto"></div>':''}<div class="grow"><b>${esc(t.text)}</b><div class="mut">${esc(OID[t.obj].name)} · gemeldet von ${esc(t.by)}, ${dm(t.at)}</div></div><span class="pill ${t.status==='erledigt'?'ok':''}">${esc(t.status)}</span></div>${t.status==='erledigt'?'':`<div class="row" style="margin-top:10px"><button class="sm" data-tstat="${t.id}|in Arbeit">In Arbeit</button><button class="pri sm grow" data-tstat="${t.id}|erledigt">Erledigt</button></div>`}</div>`).join('')||'<p class="empty">Keine offenen Aufgaben.</p>'}`};
+V.hm_cal=()=>`<h2>Wartung</h2>${maintList(false)}`;
+
+function render(){document.querySelectorAll('.sheet').forEach(s=>s.remove());
+  const t=TABS[role];$('tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
+  $('main').innerHTML=(V[role+'_'+tab]||(()=>''))();scrollTo(0,0);
+}
+
+/* ---------- Aktionen ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button,[data-sel]');if(!el)return;const d=el.dataset;
+  if(d.tab){tab=d.tab;sub='';render();return}
+  if(d.sub){sub=d.sub;render();return}
+  if(d.wa){const c=cleanings.find(x=>x.id===d.wa);showWa([c]);return}
+  if(el.id==='waSel'){const ids=[...document.querySelectorAll('[data-sel]:checked')].map(x=>x.dataset.sel);if(!ids.length){toast('Erst Reinigungen auswählen');return}showWa(cleanings.filter(c=>ids.includes(c.id)));return}
+  if(d.done){S.done[d.done]=true;toast('Kim bekommt die Meldung: fertig');render();return}
+  if(d.dmg){newTask(d.dmg);return}
+  if(d.new==='task'){newTask('');return}
+  if(d.new==='user'){sheet(`<h3 style="margin-top:0">Neuer Nutzer</h3><label>Name</label><input><label>E-Mail (für die Anmeldung)</label><input type="email"><label>Handynummer (für WhatsApp)</label><input type="tel"><label>Rolle</label><select><option>Reinigung</option><option>Hausmeister</option><option>Eigentümer</option><option>Admin</option></select><label>Objekte</label>${S.objects.map(o=>`<label class="li" style="margin:0;color:var(--ink)"><input type="checkbox" class="chk"> ${esc(o.name)}</label>`).join('')}<div class="row" style="margin-top:14px"><button data-close>Abbrechen</button><button class="pri grow" data-close data-fake="Einladung per E-Mail verschickt">Anlegen und einladen</button></div>`);return}
+  if(d.new==='mat'||d.new==='maint'){sheet(`<h3 style="margin-top:0">${d.new==='mat'?'Neuer Artikel':'Neue Wartung'}</h3><label>Bezeichnung</label><input>${d.new==='maint'?`<label>Objekt</label><select><option>Alle Objekte</option>${S.objects.map(o=>`<option>${esc(o.name)}</option>`).join('')}</select><label>Wiederholung</label><select><option>monatlich</option><option>alle 3 Monate</option><option>alle 6 Monate</option><option>jährlich</option></select><label>Nächster Termin</label><input type="date">`:''}<div class="row" style="margin-top:14px"><button data-close>Abbrechen</button><button class="pri grow" data-close data-fake="Gespeichert">Speichern</button></div>`);return}
+  if(d.order){showOrder(d.order);return}
+  if(d.count||d.deliv){const L=S.linen[d.count||d.deliv];sheet(`<h3 style="margin-top:0">${d.count?'Zählung':'Lieferung'} ${d.count==='M'||d.deliv==='M'?'Masura':'Barga'}</h3><label>Datum</label><input type="date" value="${key(today)}">${L.items.map(i=>`<div class="row" style="margin-top:6px"><span class="grow">${esc(i[0])}</span><input type="number" inputmode="numeric" style="width:90px;text-align:right" aria-label="${esc(i[0])}"></div>`).join('')}<div class="row" style="margin-top:14px"><button data-close>Abbrechen</button><button class="pri grow" data-close data-fake="Gespeichert">Speichern</button></div>`);return}
+  if(d.info){const o=OID[d.info];sheet(`<div class="row">${objPill(o)}<h3 class="grow" style="margin:0">${esc(o.name)}</h3><button class="sm" data-close>Schließen</button></div><h3>Schlüssel</h3><p>${esc(o.box)}</p><h3>Reinigung</h3><p>${esc(o.clean)}</p><h3>WLAN</h3><p>${esc(o.wifi)}</p><h3>Ausstattung</h3><ul>${o.inv.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><p class="note">Beispieldaten. In der echten App bearbeitet der Admin diese Infos.</p>`);return}
+  if(d.tasksend){const t=S.tasks.find(x=>x.id===d.tasksend);if(!t.to){toast('Erst Hausmeister wählen');return}const u=S.users.find(x=>x.id===t.to);openWa(u,`Aufgabe ${OID[t.obj].name}: ${t.text}`+(t.photo?' (Foto in der App)':''));return}
+  if(d.tstat){const[id,st]=d.tstat.split('|');S.tasks.find(x=>x.id===id).status=st;toast('Kim sieht den neuen Status');render();return}
+  if(d.mdone){const m=S.maint.find(x=>x.id===d.mdone);m.next=new Date(m.next.getFullYear(),m.next.getMonth()+m.every,m.next.getDate());toast('Erledigt, nächster Termin '+dm(m.next));render();return}
+  if(d.fake){toast(d.fake+' (im Dummy nur gespielt)')}
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.assign!==undefined){S.assign[d.assign]=e.target.value;render();toast(e.target.value?'Zugeteilt an '+uname(e.target.value):'Zuteilung entfernt')}
+  if(d.taskto!==undefined){S.tasks.find(t=>t.id===d.taskto).to=e.target.value;toast('Zugewiesen an '+uname(e.target.value))}
+  if(d.price!==undefined){S.prices[d.price]=Number(e.target.value)||0}
+});
+function openWa(u,text){const num=(u.phone||'').replace(/\D/g,'');sheet(`<h3 style="margin-top:0">WhatsApp an ${esc(u.name)}</h3><pre style="white-space:pre-wrap;background:var(--panel);padding:12px;border-radius:10px;font:14px/1.5 Inter,sans-serif">${esc(text)}</pre><p class="note">In der echten App öffnet dieser Knopf WhatsApp mit dem Text an ${esc(u.phone||'die hinterlegte Nummer')}.</p><div class="row" style="margin-top:12px"><button data-close>Schließen</button><a class="btn grow" style="background:#1f9d55;color:#fff;border-color:#1f9d55" href="https://wa.me/${num}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">In WhatsApp öffnen</a></div>`)}
+function showWa(list){const by={};for(const c of list){const u=S.assign[c.id];if(!u)continue;(by[u]=by[u]||[]).push(c)}const ids=Object.keys(by);if(!ids.length){toast('Erst zuteilen');return}
+  if(ids.length===1){openWa(S.users.find(u=>u.id===ids[0]),waText(by[ids[0]]));return}
+  sheet(`<h3 style="margin-top:0">An wen zuerst?</h3>${ids.map(id=>`<button style="width:100%;margin-bottom:8px" data-close data-waone="${id}">${esc(uname(id))} · ${by[id].length} Reinigung${by[id].length>1?'en':''}</button>`).join('')}`).addEventListener('click',e=>{const id=e.target.dataset.waone;if(id)openWa(S.users.find(u=>u.id===id),waText(by[id]))})}
+function newTask(objId){const hms=S.users.filter(u=>u.role==='hm');const s=sheet(`<h3 style="margin-top:0">Schaden / Aufgabe melden</h3><label>Objekt</label><select id="nto">${S.objects.map(o=>`<option value="${o.id}" ${o.id===objId?'selected':''}>${esc(o.name)}</option>`).join('')}</select><label>Was ist los?</label><textarea id="ntt" placeholder="z. B. Glühbirne im Bad kaputt"></textarea><label>Foto</label><input type="file" accept="image/*" id="ntf"><div id="ntp" style="margin-top:8px"></div>${role==='admin'?`<label>Hausmeister</label><select id="nth"><option value="">Später zuweisen</option>${hms.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>`:''}<div class="row" style="margin-top:14px"><button data-close>Abbrechen</button><button class="pri grow" id="nts">Melden</button></div>`);
+  s.querySelector('#ntf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const img=document.createElement('img');img.className='photo';img.alt='Foto';img.src=URL.createObjectURL(f);const p=s.querySelector('#ntp');p.replaceChildren(img)};
+  s.querySelector('#nts').onclick=()=>{const text=s.querySelector('#ntt').value.trim()||'Ohne Beschreibung';S.tasks.unshift({id:'t'+Date.now(),obj:s.querySelector('#nto').value,text,by:role==='admin'?'Kim':'Zarema',at:today,to:role==='admin'?s.querySelector('#nth').value:'',status:'offen',photo:!!s.querySelector('#ntf').files[0]});s.remove();toast(role==='admin'?'Aufgabe angelegt':'Meldung an Kim geschickt');render()}}
+function showOrder(k){const L=S.linen[k];const objs=S.objects.filter(o=>o.b===k);const until=add(today,21);
+  const deps=bk.filter(b=>objs.includes(b.o)&&b.t>=today&&b.t<until);const pax=deps.length*4;
+  const need={};for(const i of L.items){const n=i[0];need[n]=/^(BZ|KK|FR|BT|LT)/.test(n)?pax:/^SPL 100/.test(n)?pax:/^SPL/.test(n)?deps.length:/^BV/.test(n)?deps.length:deps.length*2}
+  const rows=L.items.map(i=>{const st=i[1]??0;const q=Math.max(0,need[i[0]]-st);return [i[0],need[i[0]],i[1],q,q*i[2]]});const sum=rows.reduce((a,r)=>a+r[4],0);
+  sheet(`<div class="row"><h3 class="grow" style="margin:0">Bestellvorschlag ${k==='M'?'Masura':'Barga'}</h3><button class="sm" data-close>Schließen</button></div><p class="mut">${deps.length} Abreisen bis ${dm(until)} · gerechnet mit 4 Personen, bis easybooking die Personenzahl liefert</p><table><thead><tr><th>Artikel</th><th class="n">Bedarf</th><th class="n">Bestand</th><th class="n">Bestellen</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]??'–'}</td><td class="n"><b>${r[3]}</b></td></tr>`).join('')}</tbody></table>
+  <p style="margin-top:12px"><b>Warenwert ${eur(sum)}</b> · Mindestbetrag 2 Wochen 100 € ${sum<100?'<span class="pill red">darunter</span>':'<span class="pill ok">erreicht</span>'}</p>${sum<100?'<p class="note">Tipp: BZ, KK, FR, BT und Geschirrtuch sind in beiden Verträgen gleich. Hier könnte man mit dem anderen Betrieb ausgleichen.</p>':''}<button class="pri" style="width:100%;margin-top:10px" data-fake="Liste kopiert">Liste fürs Greif-Portal kopieren</button>`)}
+render();
+}
+</script>
+</body>
+</html>
