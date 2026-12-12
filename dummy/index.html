@@ -121,6 +121,10 @@ button.chip{min-height:34px;font-size:13px;font-weight:500}button.chip.on{backgr
 button.st{min-width:40px;padding:0 8px}
 details.gd{border-bottom:1px solid var(--line)}details.gd summary{padding:11px 0;font-weight:600;cursor:pointer}
 ul.gl{margin:0 0 10px;padding-left:1.1em;font-size:15px;line-height:1.5}ul.gl li{margin:3px 0}
+section.box{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--bg);box-shadow:0 1px 2px rgb(0 0 0/.04)}
+section.box h3{margin:0 0 10px}
+.dayrow{border-top:1px solid var(--line);padding:8px 0 2px}.dayrow:first-of-type{border-top:0;padding-top:0}
+.dayrow>b{font-size:14px}
 </style>
 </head>
 <body>
@@ -155,12 +159,12 @@ const S={
  ],
  users:[
   {id:'u1',name:'Kim',role:'admin',email:'kim@beispiel.at',phone:'',objs:'*'},
-  {id:'u2',name:'Oli',role:'owner',hm:true,email:'oli@beispiel.at',phone:'+43 660 0000005',objs:['barg','sche','panu'],modules:['plan','tasks','deps']},
+  {id:'u2',name:'Oli',role:'owner',hm:true,email:'oli@beispiel.at',phone:'+43 660 0000005',objs:['barg','sche','panu'],modules:['plan','deps','tasks']},
   {id:'u3',name:'Eigentümer 2',role:'owner',email:'eigentuemer2@beispiel.at',phone:'',objs:['barg','sche','panu'],modules:['plan','deps']},
   {id:'u4',name:'Zarema',role:'clean',email:'zarema@beispiel.at',phone:'+43 660 0000001',objs:'*'},
   {id:'u5',name:'Malika',role:'clean',email:'malika@beispiel.at',phone:'+43 660 0000002',objs:['sche','panu']},
   {id:'u6',name:'Gabi',role:'clean',email:'gabi@beispiel.at',phone:'+43 660 0000003',objs:['mond','zwoe','valb']},
-  {id:'u7',name:'Philipp',role:'owner',hm:true,email:'philipp@beispiel.at',phone:'+43 660 0000004',objs:['mond','zwoe','valb'],modules:['plan','tasks','deps']},
+  {id:'u7',name:'Philipp',role:'owner',hm:true,email:'philipp@beispiel.at',phone:'+43 660 0000004',objs:['mond','zwoe','valb'],modules:['plan','deps','tasks']},
   {id:'u9',name:'Sabrina',role:'buy',email:'sabrina@beispiel.at',phone:'+43 660 0000006',objs:'*'}
  ],
  templates:['Staubsaugerbeutel leeren','Aschesauger leeren','Müll leeren','Holz kontrollieren','Sauna prüfen','Thermostate prüfen'],
@@ -322,10 +326,11 @@ function hmItems(objFilter){
 const ST=['offen','in Arbeit','erledigt'];
 function hmList(admin){const hms=S.users.filter(u=>isHm(u));const lg=`<div class="legend" style="margin:-4px 0 10px"><span class="stk red">${ICO.offen}</span>offen <span class="stk yel">${ICO['in Arbeit']}</span>in Arbeit <span class="stk ok">${ICO.erledigt}</span>erledigt</div>`;const filt=admin?()=>true:o=>myObjs().some(x=>x.id===o);
   return lg+['M','B'].map(b=>{const it=hmItems(o=>OID[o].b===b&&filt(o));if(!admin&&!it.length)return '';
-    return `<div class="grp"><h3><span class="dot" style="background:${col(b)}"></span>${BET[b]}</h3>${it.length?`<table class="ct"><tbody>${it.map(x=>`<tr><td class="o">${x.photo?'<span class="pill">Foto</span> ':''}<b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}</div></td>
+    const open=it.filter(x=>x.status!=='erledigt'),done=it.filter(x=>x.status==='erledigt');const row=x=>`<tr><td class="o">${x.photo?'<span class="pill">Foto</span> ':''}<b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}</div></td>
     ${admin?`<td><select data-hmto="${x.k}|${x.id}" aria-label="Hausmeister">${hms.map(u=>`<option value="${u.id}" ${x.to===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}<option value="" ${x.to?'':'selected'}>–</option></select></td>`:''}
     <td style="width:1%"><button class="sm st ${x.status==='erledigt'?'ok':x.status==='in Arbeit'?'yel':'red'}" data-hmst="${x.k}|${x.id}" aria-label="Status: ${x.status}, tippen zum Weiterschalten" title="${x.status}">${ICO[x.status]}</button></td>
-    ${admin?`<td style="width:1%"><button class="wa ico" data-hmwa="${x.k}|${x.id}" aria-label="Per WhatsApp schicken">${WA}</button></td>`:''}</tr>`).join('')}</tbody></table>`:'<p class="empty">Nichts offen.</p>'}</div>`}).join('')+(admin?`<h3>Wiederkehrende Wartungen</h3><div class="list">${S.maint.map(m=>`<div class="li"><span class="grow">${esc(m.text)} · <span class="mut">${esc(OID[m.obj].name)}, ${m.every===1?'monatlich':'alle '+m.every+' Monate'}</span></span></div>`).join('')}</div><div class="row" style="margin-top:8px"><button class="sm" data-new="task">+ Aufgabe / Wartung</button><button class="sm" data-new="hm">+ Hausmeister</button></div><p class="note">Fällige Wartungen erscheinen 2 Wochen vorher automatisch oben in der Liste.</p>`:'');
+    ${admin?`<td style="width:1%"><button class="wa ico" data-hmwa="${x.k}|${x.id}" aria-label="Per WhatsApp schicken">${WA}</button></td>`:''}</tr>`;
+    return `<div class="grp"><h3><span class="dot" style="background:${col(b)}"></span>${BET[b]} <span class="mut" style="font-weight:500">· ${open.length} offen</span></h3>${open.length?`<table class="ct"><tbody>${open.map(row).join('')}</tbody></table>`:'<p class="empty">Nichts offen.</p>'}${done.length?`<details class="gd"><summary class="mut">Erledigt (${done.length})</summary><table class="ct"><tbody>${done.map(row).join('')}</tbody></table></details>`:''}</div>`}).join('')+(admin?`<h3>Wiederkehrende Wartungen</h3><div class="list">${S.maint.map(m=>`<div class="li"><span class="grow">${esc(m.text)} · <span class="mut">${esc(OID[m.obj].name)}, ${m.every===1?'monatlich':'alle '+m.every+' Monate'}</span></span></div>`).join('')}</div><div class="row" style="margin-top:8px"><button class="sm" data-new="task">+ Aufgabe / Wartung</button><button class="sm" data-new="hm">+ Hausmeister</button></div><p class="note">Fällige Wartungen erscheinen 2 Wochen vorher automatisch oben in der Liste.</p>`:'');
 }
 function objChecks(){return `<label>Zuständig für</label>${['M','B'].map(b=>`<div style="margin-top:6px"><b style="font-size:14px">${BET[b]}</b>${S.objects.filter(o=>o.b===b).map(o=>`<label class="li" style="margin:0;color:var(--ink);font-size:16px;padding:7px 0"><input type="checkbox" class="chk"> ${esc(o.name)}</label>`).join('')}</div>`).join('')}`}
 function buyersOf(b){return [...new Set(S.objects.filter(o=>o.b===b).map(o=>S.buyers[o.id]).filter(Boolean))].map(user)}
@@ -360,14 +365,16 @@ V.admin_more=()=>{const seg=[['users','Nutzer'],['objs','Objekte'],['tpl','Vorla
   if(s==='mats')h+=`<p class="mut">Einkaufsartikel, die man als knapp oder leer melden kann</p><div class="list">${S.mats.map(m=>`<div class="li"><span class="grow">${esc(m)}</span></div>`).join('')}</div><div class="row" style="margin-top:10px"><input placeholder="Neuer Artikel" style="flex:1"><button class="pri sm" data-fake="Artikel angelegt">Hinzufügen</button></div>`;
   return h};
 const MODS={plan:'Belegung',tasks:'Aufgaben',deps:'Nächste Abreisen',month:'Monatsübersicht'};
-V.owner_home=()=>{const u=user(ME.owner);const mods=u.modules||['plan'];const mine=myObjs();let h='<h2>Übersicht</h2>';
+V.owner_home=()=>{const u=user(ME.owner);const mods=u.modules||['plan'];const mine=myObjs();const bs=[...new Set(mine.map(o=>o.b))];let h='<h2>Übersicht</h2>';
   for(const m of mods){
-    if(m==='plan')h+=`<h3>Belegung</h3>${planTable(mine)}`;
-    if(m==='tasks'&&isHm(u)){const it=hmItems(o=>mine.some(x=>x.id===o)).filter(x=>x.status!=='erledigt');h+=`<h3>Offene Aufgaben</h3>${it.length?`<div class="list">${it.map(x=>`<div class="li"><span class="stk ${x.status==='in Arbeit'?'yel':'red'}">${ICO[x.status]}</span><div class="grow"><b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}</div></div></div>`).join('')}</div><button class="sm" style="margin-top:8px" data-tab="task">Alle Aufgaben</button>`:'<p class="empty">Nichts offen.</p>'}`}
-    if(m==='deps')h+=`<h3>Nächste Abreisen</h3><div class="list">${cleanings.filter(c=>mine.includes(c.o)).slice(0,5).map(c=>`<div class="li"><span class="grow">${dd(c.date)} · ${esc(c.o.name)}</span><span class="mut">${c.nights} Nächte</span></div>`).join('')||'<p class="empty">Keine.</p>'}</div>`;
+    if(m==='plan'){h+=`<section class="box"><h3>Belegung</h3>${planTable(mine)}`;
+      h+=bs.map(b=>{const n=S.deliv[b].filter(x=>x>=today).slice(0,2);return `<div class="li" style="border:0;padding:10px 0 0"><span class="dl" style="position:static">W</span><span class="grow">Wäschelieferung ${bs.length>1?esc(BET[b])+' ':''}<b>${dd(n[0])}</b>, danach ${dd(n[1])}</span></div>`}).join('')+'</section>'}
+    if(m==='deps'){const list=cleanings.filter(c=>mine.includes(c.o)).slice(0,8);const byDay={};for(const c of list)(byDay[key(c.date)]=byDay[key(c.date)]||[]).push(c);
+      h+=`<section class="box"><h3>Abreisen</h3>${Object.values(byDay).map(arr=>`<div class="dayrow"><b>${dd(arr[0].date)}</b>${arr.map(c=>`<div class="li" style="padding:6px 0;border:0">${objPill(c.o)}<span class="grow">${esc(c.o.name)}</span>${c.same?'<span class="mut"><span class="pill red">Wechsel</span> Anreise am selben Tag</span>':c.next?`<span class="mut">nächste Anreise ${dd(c.next.f)}</span>`:'<span class="mut">danach frei</span>'}</div>`).join('')}</div>`).join('')||'<p class="empty">Keine Abreisen.</p>'}</section>`}
+    if(m==='tasks'&&isHm(u)){const it=hmItems(o=>mine.some(x=>x.id===o)).filter(x=>x.status!=='erledigt');h+=`<section class="box"><div class="row"><h3 class="grow" style="margin:0">Offene Aufgaben</h3><button class="sm" data-tab="task">Alle</button></div>${it.length?`<div class="list" style="margin-top:8px">${it.map(x=>`<div class="li"><span class="stk ${x.status==='in Arbeit'?'yel':'red'}">${ICO[x.status]}</span><div class="grow"><b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}</div></div></div>`).join('')}</div>`:'<p class="empty">Nichts offen.</p>'}</section>`}
   }
   return h};
-V.owner_task=()=>`<div class="row"><h2 class="grow">Aufgaben</h2><button class="pri sm" data-dmg="${myObjs()[0].id}">+ Meldung</button></div>${hmList(false)}`;
+V.owner_task=()=>`<div class="row"><h2 class="grow">Aufgaben</h2><button class="pri sm" data-dmg="${myObjs()[0].id}">+ Aufgabe</button></div>${hmList(false)}`;
 let ownerMonth=0;
 V.owner_cal=()=>{const base=new Date(today.getFullYear(),today.getMonth()+ownerMonth,1);const y=base.getFullYear(),mo=base.getMonth(),dim=new Date(y,mo+1,0).getDate();
   const opts=Array.from({length:12},(_,i)=>{const d=new Date(today.getFullYear(),today.getMonth()+i,1);return `<option value="${i}" ${i===ownerMonth?'selected':''}>${esc(d.toLocaleDateString('de-AT',{month:'long',year:'numeric'}))}</option>`}).join('');
@@ -448,11 +455,11 @@ function showWa(list){const by={};for(const c of list){const u=S.assign[c.id];if
   if(ids.length===1){openWa(user(ids[0]),waText(by[ids[0]]));return}
   const s=sheet(`<h3 style="margin-top:0">An wen?</h3>${ids.map(id=>`<button style="width:100%;margin-bottom:8px" data-waone="${id}">${esc(uname(id))} · ${by[id].length} Reinigung${by[id].length>1?'en':''}</button>`).join('')}<button style="width:100%" data-close>Abbrechen</button>`);
   s.addEventListener('click',e=>{const b=e.target.closest('[data-waone]');if(b){s.remove();openWa(user(b.dataset.waone),waText(by[b.dataset.waone]))}})}
-function newTask(objId,rec){
-  const s=sheet(`<h3 style="margin-top:0">${role==='admin'?'Aufgabe / Wartung':'Schaden / Wartung melden'}</h3><label>Objekt</label><select id="nto">${S.objects.map(o=>`<option value="${o.id}" ${o.id===objId?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
+function newTask(objId,rec){const selfHm=role==='owner'&&isHm(user(ME.owner));const canPlan=role==='admin'||selfHm;const objs=role==='admin'?S.objects:myObjs();
+  const s=sheet(`<h3 style="margin-top:0">${canPlan?'Aufgabe / Wartung':'Schaden / Wartung melden'}</h3><label>Objekt</label><select id="nto">${objs.map(o=>`<option value="${o.id}" ${o.id===objId?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
   <label for="ntt">Was ist zu tun?</label><input id="ntt" placeholder="Selbst schreiben oder unten antippen"><div class="row" style="gap:6px;margin-top:8px">${S.templates.map(t=>`<button class="sm chip" type="button" data-chip>${esc(t)}</button>`).join('')}</div>
   <label>Foto</label><input type="file" accept="image/*" id="ntf"><div id="ntp" style="margin-top:8px"></div>
-  ${role==='admin'?`<label>Hausmeister</label><select id="nth"></select><label>Wie oft?</label><div class="sel3" id="ntr"><button type="button" data-lvl="once" class="${rec?'':'on'}">einmalig</button><button type="button" data-lvl="rec" class="${rec?'on':''}">wiederkehrend</button></div><div id="ntrw" style="${rec?'':'display:none'}"><label>Wiederholung</label><select id="ntev"><option value="0.25">wöchentlich</option><option value="1" selected>monatlich</option><option value="3">alle 3 Monate</option><option value="6">alle 6 Monate</option><option value="12">jährlich</option></select><label>Erster Termin</label><input type="date" id="ntd" value="${key(add(today,7))}"></div>`:''}
+  ${canPlan?`${role==='admin'?'<label>Hausmeister</label><select id="nth"></select>':''}<label>Wie oft?</label><div class="sel3" id="ntr"><button type="button" data-lvl="once" class="${rec?'':'on'}">einmalig</button><button type="button" data-lvl="rec" class="${rec?'on':''}">wiederkehrend</button></div><div id="ntrw" style="${rec?'':'display:none'}"><label>Wiederholung</label><select id="ntev"><option value="0.25">wöchentlich</option><option value="1" selected>monatlich</option><option value="3">alle 3 Monate</option><option value="6">alle 6 Monate</option><option value="12">jährlich</option></select><label>Erster Termin</label><input type="date" id="ntd" value="${key(add(today,7))}"></div>`:''}
   <div class="row" style="margin-top:14px"><button data-close>Abbrechen</button><button class="pri grow" id="nts">Speichern</button></div>`);
   const fillHm=()=>{const h=s.querySelector('#nth');if(!h)return;const o=s.querySelector('#nto').value;const own=hmFor(o);h.innerHTML=own.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')+S.users.filter(u=>isHm(u)&&!own.includes(u)).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')+'<option value="">Später zuweisen</option>'};
   fillHm();s.querySelector('#nto').onchange=fillHm;
@@ -460,9 +467,9 @@ function newTask(objId,rec){
     const l=e.target.closest('#ntr [data-lvl]');if(l)s.querySelector('#ntrw').style.display=l.dataset.lvl==='rec'?'':'none'});
   s.querySelector('#ntf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const img=document.createElement('img');img.className='photo';img.alt='Foto';img.src=URL.createObjectURL(f);s.querySelector('#ntp').replaceChildren(img)};
   s.querySelector('#nts').onclick=()=>{const text=s.querySelector('#ntt').value.trim();if(!text){toast('Bitte eintragen, was zu tun ist');return}const obj=s.querySelector('#nto').value;const h=s.querySelector('#nth');
-    const isRec=role==='admin'&&s.querySelector('#ntr .on').dataset.lvl==='rec';
-    if(isRec){S.maint.push({id:'m'+Date.now(),obj,text,every:Number(s.querySelector('#ntev').value),next:pd(s.querySelector('#ntd').value),to:h.value});if(!S.templates.includes(text))S.templates.push(text);toast('Wartung angelegt, sie erscheint 2 Wochen vor dem Termin')}
-    else{S.tasks.unshift({id:'t'+Date.now(),obj,text,by:uname(ME[role]),at:today,to:h?h.value:'',status:'offen',photo:!!s.querySelector('#ntf').files[0]});toast(role==='admin'?'Aufgabe angelegt':'Meldung an Kim geschickt')}
+    const isRec=canPlan&&s.querySelector('#ntr .on').dataset.lvl==='rec';const to=selfHm?ME.owner:(h?h.value:'');
+    if(isRec){S.maint.push({id:'m'+Date.now(),obj,text,every:Number(s.querySelector('#ntev').value),next:pd(s.querySelector('#ntd').value),to});if(!S.templates.includes(text))S.templates.push(text);toast('Wartung angelegt, sie erscheint 2 Wochen vor dem Termin')}
+    else{S.tasks.unshift({id:'t'+Date.now(),obj,text,by:uname(ME[role]),at:today,to,status:'offen',photo:!!s.querySelector('#ntf').files[0]});toast(canPlan?'Aufgabe angelegt':'Meldung an Kim geschickt')}
     s.remove();rerender()}}
 function showOrder(k){const L=S.linen[k];const objs=S.objects.filter(o=>o.b===k);const nd=nextDeliv(k);const until=add(nd,14);
   const deps=bk.filter(b=>objs.includes(b.o)&&b.t>=today&&b.t<until);const pax=deps.length*4;
