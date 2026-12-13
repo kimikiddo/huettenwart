@@ -128,6 +128,12 @@ section.box h3{margin:0 0 10px}
 .box2{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
 .box2 table td{border-bottom:1px solid var(--line);padding:4px}
 input.stk-in{width:76px;text-align:right;padding:6px 8px;background:var(--bg)}
+.tap{cursor:pointer}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer}
+.sel3 button:disabled{opacity:.6}
+.sel3 button .stk{margin-right:4px}
+.mailprev{border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}.mailprev ul{padding-left:1.1em}
+#gear{min-width:40px;min-height:36px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -151,6 +157,8 @@ const eur=n=>n.toLocaleString('de-AT',{style:'currency',currency:'EUR'});
 const MON=d=>d.toLocaleDateString('de-AT',{month:'long'});
 
 /* ---------- Beispieldaten ---------- */
+const SAMPLEIMG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#cfd8df"/><rect x="150" y="40" width="100" height="30" rx="8" fill="#8a99a6"/><path d="M200 70v40" stroke="#8a99a6" stroke-width="10"/><circle cx="200" cy="130" r="30" fill="#a9b6c1"/><g fill="#2f6f97"><circle cx="190" cy="190" r="5"/><circle cx="205" cy="215" r="5"/><circle cx="195" cy="245" r="5"/></g><text x="200" y="285" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#5d6b78">Beispielfoto</text></svg>');
+const PRIO=['dringend','normal','kann warten'];
 const BET={M:'Masura Cabins',B:'Barga'};
 const S={
  objects:[
@@ -162,7 +170,7 @@ const S={
   {id:'panu',name:'Panüeler',b:'B',g:'A',box:'Keybox im Eingang, Code 6789',clean:'Stockbett je nach Personenzahl beziehen.',wifi:'Barga-Apart / Beispiel789',inv:['1 Doppelbett','Stockbett']}
  ],
  users:[
-  {id:'u1',name:'Kim',role:'admin',email:'kim@beispiel.at',phone:'',objs:'*'},
+  {id:'u1',mail:{freq:'täglich',time:'07:00',day:'Mo'},name:'Kim',role:'admin',email:'kim@beispiel.at',phone:'',objs:'*'},
   {id:'u2',name:'Oli',role:'owner',hm:true,email:'oli@beispiel.at',phone:'+43 660 0000005',objs:['barg','sche','panu'],linen:['B'],modules:['plan','deps','tasks']},
   {id:'u3',name:'Eigentümer 2',role:'owner',email:'eigentuemer2@beispiel.at',phone:'',objs:['barg','sche','panu'],modules:['plan','deps']},
   {id:'u4',name:'Zarema',role:'clean',email:'zarema@beispiel.at',phone:'+43 660 0000001',objs:'*'},
@@ -178,9 +186,9 @@ const S={
  flags:{},
  assign:{},done:{},
  tasks:[
-  {id:'t1',obj:'barg',text:'Duschkopf tropft im oberen Bad',by:'Zarema',at:add(today,-2),to:'u2',status:'offen',photo:true},
-  {id:'t2',obj:'mond',text:'Terrassenlampe defekt',by:'Kim',at:add(today,-5),to:'u7',status:'in Arbeit',photo:false},
-  {id:'t3',obj:'valb',text:'Aschesauger leeren',by:'Malika',at:add(today,-1),to:'',status:'offen',photo:false}
+  {id:'t1',obj:'barg',text:'Duschkopf tropft im oberen Bad',by:'Zarema',at:add(today,-2),to:'u2',status:'offen',prio:'dringend',photos:[SAMPLEIMG],files:[],notes:[{by:'Zarema',at:add(today,-2),t:'Tropft auch, wenn ganz zugedreht.'}]},
+  {id:'t2',obj:'mond',text:'Terrassenlampe defekt',by:'Kim',at:add(today,-5),to:'u7',status:'in Arbeit',prio:'normal',photos:[],files:[],notes:[]},
+  {id:'t3',obj:'valb',text:'Aschesauger leeren',by:'Malika',at:add(today,-1),to:'',status:'offen',prio:'kann warten',photos:[],files:[],notes:[]}
  ],
  maint:[
   {id:'m1',obj:'barg',text:'Sauna prüfen',every:3,next:add(today,9)},
@@ -248,6 +256,7 @@ const TABS={/*tabs*/
 };
 let role='admin',tab='home',sub='',range=7;
 const rs=$('role');rs.innerHTML=Object.entries(ROLES).map(([k,v])=>`<option value="${k}">Ansicht: ${esc(v)}</option>`).join('');
+{const g=document.createElement('button');g.className='sm';g.id='gear';g.setAttribute('aria-label','Meine Einstellungen');g.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';g.onclick=()=>mailSettings(ME[role]);document.querySelector('.bar .demo').after(g)}
 rs.onchange=()=>{const v=VIEWS[rs.value];role=v[0];ME[role]=v[1];if(role==='owner')ME.hm=v[1];tab=TABS[role][0][0];sub='';render()};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
 function sheet(html){const s=document.createElement('div');s.className='sheet';s.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-close]'))s.remove()});document.body.append(s);return s}
@@ -326,14 +335,15 @@ V.admin_task=()=>{const s=sub||'hm';
 /* Hausmeister-Liste: Meldungen + fällige Wartungen in einer Liste */
 function hmItems(objFilter){
   const it=[];
-  for(const t of S.tasks)if(objFilter(t.obj))it.push({k:'t',id:t.id,obj:t.obj,text:t.text,sub:`${t.by}, ${dm(t.at)}`,to:t.to,status:t.status,photo:t.photo});
-  for(const m of S.maint)if(objFilter(m.obj)&&m.next<add(today,15))it.push({k:'m',id:m.id,obj:m.obj,text:m.text,sub:`Wartung ${m.every===1?'monatlich':m.every<1?'wöchentlich':'alle '+m.every+' Mon.'} · ${m.next<today?'überfällig':'fällig '+dm(m.next)}`,to:(m.to??(hmFor(m.obj)[0]||{}).id)||'',status:m.status||'offen',over:m.next<today});
+  for(const t of S.tasks)if(objFilter(t.obj))it.push({k:'t',id:t.id,obj:t.obj,text:t.text,sub:`${t.by}, ${dm(t.at)}`,to:t.to,status:t.status,prio:t.prio||'normal',nph:(t.photos||[]).length+(t.files||[]).length,nn:(t.notes||[]).length});
+  for(const m of S.maint)if(objFilter(m.obj)&&m.next<add(today,15))it.push({k:'m',id:m.id,obj:m.obj,text:m.text,sub:`Wartung ${m.every===1?'monatlich':m.every<1?'wöchentlich':'alle '+m.every+' Mon.'} · ${m.next<today?'überfällig':'fällig '+dm(m.next)}`,to:(m.to??(hmFor(m.obj)[0]||{}).id)||'',status:m.status||'offen',prio:m.prio||(m.next<today?'dringend':'normal'),over:m.next<today});
   return it;
 }
 const ST=['offen','in Arbeit','erledigt'];
+const prioTag=p=>p==='dringend'?'<span class="pill red">dringend</span> ':p==='kann warten'?'<span class="pill">kann warten</span> ':'';
 function hmList(admin){const hms=S.users.filter(u=>isHm(u));const lg=`<div class="legend" style="margin:-4px 0 10px"><span class="stk red">${ICO.offen}</span>offen <span class="stk yel">${ICO['in Arbeit']}</span>in Arbeit <span class="stk ok">${ICO.erledigt}</span>erledigt</div>`;const filt=admin?()=>true:o=>myObjs().some(x=>x.id===o);
   return lg+['M','B','A'].map(b=>{const it=hmItems(o=>G(OID[o])===b&&filt(o));if(!admin&&!it.length)return '';
-    const open=it.filter(x=>x.status!=='erledigt'),done=it.filter(x=>x.status==='erledigt');const row=x=>`<tr><td class="o">${x.photo?'<span class="pill">Foto</span> ':''}<b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}</div></td>
+    const open=it.filter(x=>x.status!=='erledigt').sort((a,b)=>PRIO.indexOf(a.prio)-PRIO.indexOf(b.prio)),done=it.filter(x=>x.status==='erledigt');const row=x=>`<tr><td class="o tap" data-tdet="${x.k}|${x.id}" role="button" tabindex="0">${prioTag(x.prio)}<b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}${x.nph?` · ${x.nph} Anhang`:''}${x.nn?` · ${x.nn} Notiz${x.nn>1?'en':''}`:''}</div></td>
     ${admin?`<td><select data-hmto="${x.k}|${x.id}" aria-label="Hausmeister">${hms.map(u=>`<option value="${u.id}" ${x.to===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}<option value="" ${x.to?'':'selected'}>–</option></select></td>`:''}
     <td style="width:1%"><button class="sm st ${x.status==='erledigt'?'ok':x.status==='in Arbeit'?'yel':'red'}" data-hmst="${x.k}|${x.id}" aria-label="Status: ${x.status}, tippen zum Weiterschalten" title="${x.status}">${ICO[x.status]}</button></td>
     ${admin?`<td style="width:1%"><button class="wa ico" data-hmwa="${x.k}|${x.id}" aria-label="Per WhatsApp schicken">${WA}</button></td>`:''}</tr>`;
@@ -342,7 +352,7 @@ function hmList(admin){const hms=S.users.filter(u=>isHm(u));const lg=`<div class
 function objChecks(){return `<label>Zuständig für</label>${['M','B'].map(b=>`<div style="margin-top:6px"><b style="font-size:14px">${BET[b]}</b>${S.objects.filter(o=>o.b===b).map(o=>`<label class="li" style="margin:0;color:var(--ink);font-size:16px;padding:7px 0"><input type="checkbox" class="chk"> ${esc(o.name)}</label>`).join('')}</div>`).join('')}`}
 function buyersOf(b){return [...new Set(S.objects.filter(o=>o.b===b).map(o=>S.buyers[o.id]).filter(Boolean))].map(user)}
 function buyList(admin){const filt=admin?()=>true:o=>S.buyers[o]===ME[role];
-  return (admin?['M','B']:['M','B','A']).map(b=>{const inG=o=>admin?OID[o].b===b:G(OID[o])===b;const rs=S.matReports.filter(r=>inG(r.obj)&&filt(r.obj));if(!admin&&!rs.length)return '';const by=buyersOf(b);
+  return (admin?['M','B']:['M','B','A']).map(b=>{const inG=o=>admin?OID[o].b===b:G(OID[o])===b;const rs=S.matReports.filter(r=>inG(r.obj)&&filt(r.obj)).sort((a,b)=>(a.done-b.done)||((a.lvl==='leer'?0:1)-(b.lvl==='leer'?0:1)));if(!admin&&!rs.length)return '';const by=buyersOf(b);
   return `<div class="grp" ${admin?'':`style="border-left:4px solid ${GCOL[b]}"`}><div class="row"><h3 class="grow" style="margin:0"><span class="dot" style="background:${admin?col(b):GCOL[b]}"></span> ${admin?BET[b]:GNAME[b]}</h3>${admin?`<span class="mut">Einkauf: ${esc(by.map(u=>u.name).join(', ')||'–')}</span><button class="wa ico" data-buysend="${b}" aria-label="Einkaufsliste ${BET[b]} per WhatsApp">${WA}</button>`:''}</div>${rs.length?`<table class="ct" style="margin-top:6px"><tbody>${rs.map(r=>`<tr><td class="o"><b>${esc(r.n)}</b><div class="mut">${esc(OID[r.obj].name)} · ${esc(r.by)}, ${dm(r.at)}${r.note?' · „'+esc(r.note)+'“':''}</div></td><td style="width:1%"><span class="pill ${r.done?'ok':r.lvl==='leer'?'red':''}">${r.done?'erledigt':r.lvl}</span></td><td style="width:1%">${r.done?'':`<button class="sm" data-restock="${r.id}">Aufgestockt</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nichts zu besorgen.</p>'}</div>`}).join('')+(admin?'<button class="sm" data-new="buyer">+ Einkäufer zuordnen</button>':'');
 }
 
@@ -364,7 +374,7 @@ V.owner_linen=()=>`<h2>Wäsche</h2>${linenView(user(ME.owner).linen||[])}`;
 V.admin_more=()=>{const seg=[['users','Nutzer'],['objs','Objekte'],['tpl','Vorlagen'],['prices','Preise'],['bill','Abrechnung'],['mats','Material']];const s=sub||'users';
   let h=`<h2>Mehr</h2><div class="seg">${seg.map(([k,v])=>`<button data-sub="${k}" class="${s===k?'on':''}">${v}</button>`).join('')}</div>`;
   if(s==='users'){h+=`<div class="row"><span class="mut grow">Wer sich anmelden darf und was er sieht</span><button class="pri sm" data-new="user">+ Nutzer</button></div>`;
-    for(const r of ['admin','clean','hm','buy','owner']){const us=S.users.filter(u=>u.role===r);if(!us.length)continue;h+=`<h3>${RN[r]}</h3><div class="list">${us.map(u=>`<div class="li"><div class="grow"><b>${esc(u.name)}</b>${u.hm&&u.role!=='hm'?' <span class="pill">+ Hausmeister</span>':''}${u.buy?' <span class="pill">+ Einkauf</span>':''}${u.modules?` <span class="mut">· Startseite: ${esc(u.modules.map(m=>MODS[m]).join(', '))}</span>`:''}<div class="mut">${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</div></div><span class="mut">${u.objs==='*'?'alle Objekte':[...new Set(u.objs.map(i=>BET[OID[i].b]))].join(', ')}</span></div>`).join('')}</div>`}}
+    for(const r of ['admin','clean','hm','buy','owner']){const us=S.users.filter(u=>u.role===r);if(!us.length)continue;h+=`<h3>${RN[r]}</h3><div class="list">${us.map(u=>`<div class="li"><div class="grow tap" data-muser="${u.id}"><b>${esc(u.name)}</b> <span class="mut">✉ ${esc((u.mail||{}).freq||'aus')}</span>${u.hm&&u.role!=='hm'?' <span class="pill">+ Hausmeister</span>':''}${u.buy?' <span class="pill">+ Einkauf</span>':''}${u.modules?` <span class="mut">· Startseite: ${esc(u.modules.map(m=>MODS[m]).join(', '))}</span>`:''}<div class="mut">${esc(u.email)}${u.phone?' · '+esc(u.phone):''}</div></div><span class="mut">${u.objs==='*'?'alle Objekte':[...new Set(u.objs.map(i=>BET[OID[i].b]))].join(', ')}</span></div>`).join('')}</div>`}}
   if(s==='objs')h+=['M','B'].map(b=>`<div class="grp"><h3><span class="dot" style="background:${col(b)}"></span>${BET[b]}</h3>${S.objects.filter(o=>o.b===b).map(o=>`<div class="li"><b class="grow">${esc(o.name)}</b><span class="mut">${esc(hmFor(o.id).map(u=>u.name).join(', '))}</span><button class="sm" data-info="${o.id}">Bearbeiten</button></div>`).join('')}</div>`).join('');
   if(s==='tpl')h+=`<p class="mut">Auswahl bei Meldungen und Wartungen, damit niemand tippen muss</p><div class="list">${S.templates.map((t,i)=>`<div class="li"><span class="grow">${esc(t)}</span><button class="sm" data-deltpl="${i}">Entfernen</button></div>`).join('')}</div><div class="row" style="margin-top:10px"><input id="newtpl" placeholder="Neue Vorlage" style="flex:1"><button class="pri sm" data-addtpl>Hinzufügen</button></div>`;
   if(s==='prices'){const cl=S.users.filter(u=>u.role==='clean');h+=`<p class="mut">Preis pro Endreinigung je Reinigungskraft</p>`+cl.map(u=>`<div class="grp"><h3>${esc(u.name)}</h3><div class="list">${S.objects.filter(o=>u.objs==='*'||u.objs.includes(o.id)).map(o=>`<div class="li"><span class="grow">${objPill(o)} ${esc(o.name)}</span><input type="number" inputmode="decimal" step="0.1" value="${(S.rates[u.id]||{})[o.id]??''}" data-rate="${u.id}|${o.id}" style="width:100px;text-align:right" aria-label="Preis ${esc(u.name)} ${esc(o.name)}"> €</div>`).join('')}
@@ -383,7 +393,7 @@ V.owner_home=()=>{const u=user(ME.owner);const mods=u.modules||['plan'];const mi
       h+='</section>'}
     if(m==='deps'){const list=cleanings.filter(c=>mine.includes(c.o)).slice(0,8);const byDay={};for(const c of list)(byDay[key(c.date)]=byDay[key(c.date)]||[]).push(c);
       h+=`<section class="box"><h3>Abreisen</h3>${Object.values(byDay).map(arr=>`<div class="dayrow"><b>${dd(arr[0].date)}</b>${arr.map(c=>`<div class="li" style="padding:6px 0;border:0">${objPill(c.o)}<span class="grow">${esc(c.o.name)}</span>${c.same?'<span class="pill red">Wechsel</span>':c.next?`<span class="mut">Anreise ${dd(c.next.f)}</span>`:'<span class="mut">frei</span>'}</div>`).join('')}</div>`).join('')||'<p class="empty">Keine Abreisen.</p>'}</section>`}
-    if(m==='buy'&&u.buy){const it=S.matReports.filter(r=>!r.done&&S.buyers[r.obj]===u.id);h+=`<section class="box"><div class="row"><h3 class="grow" style="margin:0">Einkauf</h3><button class="sm" data-tab="box">Alle</button></div>${it.length?`<div class="list" style="margin-top:8px">${it.map(r=>`<div class="li">${objPill(OID[r.obj])}<span class="grow"><b>${esc(r.n)}</b> <span class="mut">· ${esc(OID[r.obj].name)}</span></span><span class="pill ${r.lvl==='leer'?'red':''}">${r.lvl}</span></div>`).join('')}</div>`:'<p class="empty">Nichts zu besorgen.</p>'}</section>`}
+    if(m==='buy'&&u.buy){const it=S.matReports.filter(r=>!r.done&&S.buyers[r.obj]===u.id).sort((a,b)=>(a.lvl==='leer'?0:1)-(b.lvl==='leer'?0:1));h+=`<section class="box"><div class="row"><h3 class="grow" style="margin:0">Einkauf</h3><button class="sm" data-tab="box">Alle</button></div>${it.length?`<div class="list" style="margin-top:8px">${it.map(r=>`<div class="li">${objPill(OID[r.obj])}<span class="grow"><b>${esc(r.n)}</b> <span class="mut">· ${esc(OID[r.obj].name)}</span></span><span class="pill ${r.lvl==='leer'?'red':''}">${r.lvl}</span></div>`).join('')}</div>`:'<p class="empty">Nichts zu besorgen.</p>'}</section>`}
     if(m==='tasks'&&isHm(u)){const it=hmItems(o=>mine.some(x=>x.id===o)).filter(x=>x.status!=='erledigt');h+=`<section class="box"><div class="row"><h3 class="grow" style="margin:0">Offene Aufgaben</h3><button class="sm" data-tab="task">Alle</button></div>${it.length?`<div class="list" style="margin-top:8px">${it.map(x=>`<div class="li"><span class="stk ${x.status==='in Arbeit'?'yel':'red'}">${ICO[x.status]}</span><div class="grow"><b>${esc(x.text)}</b><div class="mut">${esc(OID[x.obj].name)} · ${esc(x.sub)}</div></div></div>`).join('')}</div>`:'<p class="empty">Nichts offen.</p>'}</section>`}
   }
   return h};
@@ -422,6 +432,7 @@ document.addEventListener('click',e=>{
   if(d.tab){tab=d.tab;sub='';render();scrollTo(0,0);return}
   if(d.sub){sub=d.sub;rerender();return}
   if(d.range){range=+d.range;rerender();return}
+  if(el.dataset.tdet){}
   if(d.flag){const[id,k]=d.flag.split('|');const f=S.flags[id]=S.flags[id]||{};f[k]=!f[k];rerender();return}
   if(d.wa){showWa([cleanings.find(x=>x.id===d.wa)]);return}
   if(d.waday){showWa(cleanings.filter(c=>key(c.date)===d.waday));return}
@@ -462,6 +473,8 @@ document.addEventListener('click',e=>{
   if(d.deltpl){S.templates.splice(+d.deltpl,1);rerender();return}
   if(d.fake){toast(d.fake+' (im Dummy nur gespielt)')}
 });
+document.addEventListener('click',e=>{const mu=e.target.closest('[data-muser]');if(mu){mailSettings(mu.dataset.muser);return}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tdet]');if(t&&!e.target.closest('button,select')){const[k,id]=t.dataset.tdet.split('|');taskDetail(k,id)}});
 document.addEventListener('change',e=>{const d=e.target.dataset;
   if(d.assign!==undefined){S.assign[d.assign]=e.target.value;toast(e.target.value?'Zugeteilt an '+uname(e.target.value):'Zuteilung entfernt');rerender()}
   if(d.hmto!==undefined){const[k,id]=d.hmto.split('|');(k==='t'?S.tasks.find(t=>t.id===id):S.maint.find(m=>m.id===id)).to=e.target.value;toast(e.target.value?'Zugewiesen an '+uname(e.target.value):'Zuweisung entfernt')}
@@ -480,21 +493,53 @@ function showWa(list){const by={};for(const c of list){const u=S.assign[c.id];if
   if(ids.length===1){openWa(user(ids[0]),waText(by[ids[0]]));return}
   const s=sheet(`<h3 style="margin-top:0">An wen?</h3>${ids.map(id=>`<button style="width:100%;margin-bottom:8px" data-waone="${id}">${esc(uname(id))} · ${by[id].length} Reinigung${by[id].length>1?'en':''}</button>`).join('')}<button style="width:100%" data-close>Abbrechen</button>`);
   s.addEventListener('click',e=>{const b=e.target.closest('[data-waone]');if(b){s.remove();openWa(user(b.dataset.waone),waText(by[b.dataset.waone]))}})}
+function mailSettings(uid){const u=user(uid);u.mail=u.mail||{freq:'aus',time:'07:00',day:'Mo'};const m=u.mail;
+  const html=()=>`<div class="row"><h3 class="grow" style="margin:0">${uid===ME[role]?'Meine Einstellungen':esc(u.name)}</h3><button class="sm" data-close>Schließen</button></div>
+  <label>E-Mail-Zusammenfassung</label><p class="mut" style="margin:0 0 8px">Offene Aufgaben${u.buy||u.role==='buy'?', Einkauf':''}${u.role==='clean'?', deine nächsten Reinigungen':''} nach Dringlichkeit, an ${esc(u.email)}</p>
+  <div class="sel3">${['aus','täglich','wöchentlich'].map(f=>`<button type="button" data-mf="${f}" class="${m.freq===f?'on':''}">${f}</button>`).join('')}</div>
+  ${m.freq==='aus'?'':`<div class="row" style="margin-top:10px">${m.freq==='wöchentlich'?`<select data-mday style="flex:1" aria-label="Wochentag">${['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<option ${m.day===d?'selected':''}>${d}</option>`).join('')}</select>`:''}<select data-mtime style="flex:1" aria-label="Uhrzeit">${['06:00','07:00','08:00','12:00','18:00'].map(t=>`<option ${m.time===t?'selected':''}>${t}</option>`).join('')}</select></div>
+  <button class="sm" style="margin-top:12px" data-mprev>Beispiel-Mail ansehen</button>`}`;
+  const sh=sheet(html());const box=sh.firstElementChild;
+  sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mf){m.freq=b.dataset.mf;box.innerHTML=html();toast('Gespeichert')}
+    if(b.dataset.mprev!==undefined){const it=hmItems(o=>u.objs==='*'||u.objs.includes(o)).filter(x=>x.status!=='erledigt').sort((a,b)=>PRIO.indexOf(a.prio)-PRIO.indexOf(b.prio));const buy=S.matReports.filter(r=>!r.done&&(u.objs==='*'||u.objs.includes(r.obj))).sort((a,b)=>(a.lvl==='leer'?0:1)-(b.lvl==='leer'?0:1));
+      sheet(`<div class="mailprev"><div class="mut">Von: Hüttenwart · An: ${esc(u.email)}</div><b>Hüttenwart · ${dd(today)}</b><p>Hallo ${esc(u.name)},</p>${(isHm(u)||u.role==='admin')?`<p><b>Offene Aufgaben (${it.length})</b></p><ul>${it.map(x=>`<li>${x.prio==='dringend'?'<b>DRINGEND</b> · ':''}${esc(OID[x.obj].name)}: ${esc(x.text)}</li>`).join('')}</ul>`:''}${(u.buy||u.role==='admin')?`<p><b>Einkauf (${buy.length})</b></p><ul>${buy.map(r=>`<li>${r.lvl==='leer'?'<b>LEER</b> · ':''}${esc(r.n)} · ${esc(OID[r.obj].name)}</li>`).join('')}</ul>`:''}<p class="mut">Abbestellen: in der App unter Einstellungen.</p></div><button style="width:100%;margin-top:10px" data-close>Schließen</button>`).style.zIndex=50}});
+  sh.addEventListener('change',e=>{if(e.target.dataset.mtime!==undefined)m.time=e.target.value;if(e.target.dataset.mday!==undefined)m.day=e.target.value;toast('Gespeichert')});
+}
+function taskDetail(k,id){const x=k==='t'?S.tasks.find(t=>t.id===id):S.maint.find(m=>m.id===id);const o=OID[x.obj];const canEdit=role==='admin'||(role==='owner'&&isHm(user(ME.owner)))||role==='hm';
+  const st=x.status||'offen',pr=x.prio||'normal';x.notes=x.notes||[];x.photos=x.photos||[];x.files=x.files||[];
+  const html=()=>`<div class="row"><h3 class="grow" style="margin:0">${esc(x.text)}</h3><button class="sm" data-close>Schließen</button></div>
+  <p class="mut" style="margin:6px 0 0">${objPill(o)} ${esc(o.name)} · ${k==='t'?`gemeldet von ${esc(x.by)}, ${dd(x.at)}`:`Wartung, ${x.every===1?'monatlich':x.every<1?'wöchentlich':'alle '+x.every+' Monate'}, fällig ${dd(x.next)}`}${x.to?' · '+esc(uname(x.to)):''}</p>
+  <label>Dringlichkeit</label><div class="sel3">${PRIO.map(p=>`<button type="button" data-dp="${p}" class="${(x.prio||'normal')===p?'on':''}" ${canEdit?'':'disabled'}>${p}</button>`).join('')}</div>
+  <label>Status</label><div class="sel3">${ST.map(v=>`<button type="button" data-ds="${v}" class="${(x.status||'offen')===v?'on':''}" ${canEdit?'':'disabled'}><span class="stk ${v==='erledigt'?'ok':v==='in Arbeit'?'yel':'red'}" style="width:20px;height:20px">${ICO[v]}</span>${v}</button>`).join('')}</div>
+  <label>Fotos & Dateien</label>${x.photos.length?`<div class="pgrid">${x.photos.map((p,i)=>`<img src="${p}" alt="Foto ${i+1}" data-big="${i}">`).join('')}</div>`:''}${x.files.map(f=>`<div class="li"><span class="pill">PDF</span><span class="grow">${esc(f.name)}</span></div>`).join('')}${!x.photos.length&&!x.files.length?'<p class="mut">Noch keine.</p>':''}
+  <label class="btn" style="margin-top:8px;color:var(--ink);font-size:15px;display:inline-flex">+ Foto oder Datei<input type="file" accept="image/*,application/pdf" multiple data-dadd hidden></label>
+  <label>Notizen</label><div class="list">${x.notes.map(n=>`<div class="li"><div><b style="font-size:14px">${esc(n.by)}</b> <span class="mut">${dm(n.at)}</span><div>${esc(n.t)}</div></div></div>`).join('')||'<p class="mut">Noch keine.</p>'}</div>
+  <div class="row" style="margin-top:8px"><input data-dnote placeholder="Notiz schreiben, z. B. Ersatzteil bestellt" style="flex:1"><button class="pri sm" data-dnadd>Senden</button></div>`;
+  const sh=sheet(html());const box=sh.firstElementChild;const redraw=()=>{box.innerHTML=html()};
+  sh.addEventListener('click',e=>{const b=e.target.closest('button,img');if(!b)return;const d=b.dataset;
+    if(d.dp){x.prio=d.dp;redraw()}if(d.ds){if(k==='m'&&d.ds==='erledigt'){x.next=x.every<1?add(x.next,7):new Date(x.next.getFullYear(),x.next.getMonth()+x.every,x.next.getDate());x.status='offen';toast('Wartung erledigt, nächster Termin '+dm(x.next))}else x.status=d.ds;redraw()}
+    if(d.dnadd!==undefined){const v=box.querySelector('[data-dnote]').value.trim();if(v){x.notes.push({by:uname(ME[role]),at:today,t:v});redraw()}}
+    if(d.big!==undefined){const ov=sheet(`<img src="${x.photos[+d.big]}" alt="Foto" style="width:100%;border-radius:10px"><button style="width:100%;margin-top:10px" data-close>Zurück</button>`);ov.style.zIndex=50}
+    if(d.close!==undefined)rerender()});
+  sh.addEventListener('change',e=>{if(e.target.dataset.dadd!==undefined){for(const f of e.target.files){if(f.type.startsWith('image/'))x.photos.push(URL.createObjectURL(f));else x.files.push({name:f.name})}redraw()}});
+  sh.addEventListener('click',e=>{if(e.target===sh)rerender()});
+}
 function newTask(objId,rec){const selfHm=role==='owner'&&isHm(user(ME.owner));const canPlan=role==='admin'||selfHm;const objs=role==='admin'?S.objects:myObjs();
   const s=sheet(`<h3 style="margin-top:0">${canPlan?'Aufgabe / Wartung':'Schaden / Wartung melden'}</h3><label>Objekt</label><select id="nto">${objs.map(o=>`<option value="${o.id}" ${o.id===objId?'selected':''}>${esc(o.name)}</option>`).join('')}</select>
   <label for="ntt">Was ist zu tun?</label><input id="ntt" placeholder="Selbst schreiben oder unten antippen"><div class="row" style="gap:6px;margin-top:8px">${S.templates.map(t=>`<button class="sm chip" type="button" data-chip>${esc(t)}</button>`).join('')}</div>
-  <label>Foto</label><input type="file" accept="image/*" id="ntf"><div id="ntp" style="margin-top:8px"></div>
+  <label>Dringlichkeit</label><div class="sel3" id="ntprio"><button type="button" data-lvl="dringend">dringend</button><button type="button" data-lvl="normal" class="on">normal</button><button type="button" data-lvl="kann warten">kann warten</button></div>
+  <label>Fotos & Dateien</label><label class="btn" style="color:var(--ink);font-size:15px;display:inline-flex;margin:0">+ Foto oder Datei<input type="file" accept="image/*,application/pdf" multiple id="ntf" hidden></label><div id="ntp" class="row" style="margin-top:8px;gap:6px"></div>
   ${canPlan?`${role==='admin'?'<label>Hausmeister</label><select id="nth"></select>':''}<label>Wie oft?</label><div class="sel3" id="ntr"><button type="button" data-lvl="once" class="${rec?'':'on'}">einmalig</button><button type="button" data-lvl="rec" class="${rec?'on':''}">wiederkehrend</button></div><div id="ntrw" style="${rec?'':'display:none'}"><label>Wiederholung</label><select id="ntev"><option value="0.25">wöchentlich</option><option value="1" selected>monatlich</option><option value="3">alle 3 Monate</option><option value="6">alle 6 Monate</option><option value="12">jährlich</option></select><label>Erster Termin</label><input type="date" id="ntd" value="${key(add(today,7))}"></div>`:''}
   <div class="row" style="margin-top:14px"><button data-close>Abbrechen</button><button class="pri grow" id="nts">Speichern</button></div>`);
   const fillHm=()=>{const h=s.querySelector('#nth');if(!h)return;const o=s.querySelector('#nto').value;const own=hmFor(o);h.innerHTML=own.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')+S.users.filter(u=>isHm(u)&&!own.includes(u)).map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')+'<option value="">Später zuweisen</option>'};
   fillHm();s.querySelector('#nto').onchange=fillHm;
   s.addEventListener('click',e=>{const c=e.target.closest('[data-chip]');if(c){s.querySelector('#ntt').value=c.textContent;s.querySelectorAll('[data-chip]').forEach(x=>x.classList.toggle('on',x===c))}
     const l=e.target.closest('#ntr [data-lvl]');if(l)s.querySelector('#ntrw').style.display=l.dataset.lvl==='rec'?'':'none'});
-  s.querySelector('#ntf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const img=document.createElement('img');img.className='photo';img.alt='Foto';img.src=URL.createObjectURL(f);s.querySelector('#ntp').replaceChildren(img)};
+  s.querySelector('#ntf').onchange=ev=>{const p=s.querySelector('#ntp');p.replaceChildren();for(const f of ev.target.files){if(f.type.startsWith('image/')){const img=document.createElement('img');img.className='photo';img.alt='Foto';img.src=URL.createObjectURL(f);p.append(img)}else{const sp=document.createElement('span');sp.className='pill';sp.textContent=f.name;p.append(sp)}}};
   s.querySelector('#nts').onclick=()=>{const text=s.querySelector('#ntt').value.trim();if(!text){toast('Bitte eintragen, was zu tun ist');return}const obj=s.querySelector('#nto').value;const h=s.querySelector('#nth');
-    const isRec=canPlan&&s.querySelector('#ntr .on').dataset.lvl==='rec';const to=selfHm?ME.owner:(h?h.value:'');
-    if(isRec){S.maint.push({id:'m'+Date.now(),obj,text,every:Number(s.querySelector('#ntev').value),next:pd(s.querySelector('#ntd').value),to});if(!S.templates.includes(text))S.templates.push(text);toast('Wartung angelegt, sie erscheint 2 Wochen vor dem Termin')}
-    else{S.tasks.unshift({id:'t'+Date.now(),obj,text,by:uname(ME[role]),at:today,to,status:'offen',photo:!!s.querySelector('#ntf').files[0]});toast(canPlan?'Aufgabe angelegt':'Meldung an Kim geschickt')}
+    const isRec=canPlan&&s.querySelector('#ntr .on').dataset.lvl==='rec';const prio=s.querySelector('#ntprio .on').dataset.lvl;const fl=[...s.querySelector('#ntf').files];const photos=fl.filter(f=>f.type.startsWith('image/')).map(f=>URL.createObjectURL(f)),files=fl.filter(f=>!f.type.startsWith('image/')).map(f=>({name:f.name,url:URL.createObjectURL(f)}));const to=selfHm?ME.owner:(h?h.value:'');
+    if(isRec){S.maint.push({id:'m'+Date.now(),obj,text,every:Number(s.querySelector('#ntev').value),next:pd(s.querySelector('#ntd').value),to,prio});if(!S.templates.includes(text))S.templates.push(text);toast('Wartung angelegt, sie erscheint 2 Wochen vor dem Termin')}
+    else{S.tasks.unshift({id:'t'+Date.now(),obj,text,by:uname(ME[role]),at:today,to,status:'offen',prio,photos,files,notes:[]});toast(canPlan?'Aufgabe angelegt':'Meldung an Kim geschickt')}
     s.remove();rerender()}}
 function showOrder(k){const L=S.linen[k];const objs=S.objects.filter(o=>o.b===k);const nd=nextDeliv(k);const until=add(nd,14);
   const deps=bk.filter(b=>objs.includes(b.o)&&b.t>=today&&b.t<until);const pax=deps.length*4;
